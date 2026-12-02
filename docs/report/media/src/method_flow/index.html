@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #f3ecdc;
+        --ink: #1f2a24;
+        --green: #1e7450;
+        --orange: #c8742b;
+        --grey: #8a8f8b;
+        --font-display: "Segoe UI", Arial, sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; font-family: var(--font-display); color: var(--ink); }
+      .box {
+        position: absolute; border-radius: 22px; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; text-align: center; padding: 10px 18px; opacity: 0;
+      }
+      .box b { font-size: 46px; font-weight: 700; line-height: 1.12; }
+      .box span { font-size: 38px; font-weight: 400; line-height: 1.2; margin-top: 6px; }
+      .fail { background: #e3b5a4; }
+      .teacher { background: var(--green); color: #fff; }
+      .step { background: #cfe3d8; }
+      .res { background: var(--orange); color: #fff; }
+      .ob { background: #e6d3b3; }
+      svg#arrows { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      .ln { fill: none; stroke: var(--green); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+      .head { fill: var(--green); opacity: 0; }
+      .dash { fill: none; stroke: var(--orange); stroke-width: 7; stroke-dasharray: 18 14; stroke-linecap: round; }
+      #next { position: absolute; left: 1660px; top: 586px; font-size: 38px; font-style: italic; color: #a85d1f; opacity: 0; }
+      #foot { position: absolute; left: 60px; top: 1022px; font-size: 34px; color: #4a524d; opacity: 0; }
+      .lab { position: absolute; font-size: 38px; font-weight: 600; color: #565d58; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14.5" data-width="1920" data-height="1080">
+      <div class="clip" data-start="0" data-duration="14.5" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px">
+        <svg id="arrows" viewBox="0 0 1920 1080">
+          <path id="l_at" class="ln" d="M320 245 V325" />
+          <polygon id="h_at" class="head" points="320,332 298,296 342,296" />
+          <path id="l_ta" class="ln" d="M590 425 H650 V245 H690" />
+          <polygon id="h_ta" class="head" points="700,245 664,223 664,267" />
+          <path id="l_tb" class="ln" d="M650 425 V475 H690" />
+          <polygon id="h_tb" class="head" points="700,475 664,453 664,497" />
+          <path id="l_ar" class="ln" d="M1270 245 H1360" />
+          <polygon id="h_ar" class="head" points="1372,245 1336,223 1336,267" />
+          <path id="l_br" class="ln" d="M1270 475 H1360" />
+          <polygon id="h_br" class="head" points="1372,475 1336,453 1336,497" />
+          <path id="l_o1" class="ln" d="M590 785 H690" />
+          <polygon id="h_o1" class="head" points="700,785 664,763 664,807" />
+          <path id="l_o2" class="ln" d="M1270 785 H1360" />
+          <polygon id="h_o2" class="head" points="1372,785 1336,763 1336,807" />
+          <path id="l_o3" class="ln" d="M1620 870 V905" />
+          <polygon id="h_o3" class="head" points="1620,916 1598,880 1642,880" />
+          <path id="l_next" class="dash" d="M1620 560 V690" />
+        </svg>
+
+        <div id="A" class="box fail" style="left:60px;top:90px;width:520px;height:310px;top:90px;height:310px;left:60px;"></div>
+        <div id="A2" class="box fail" style="left:60px;top:90px;width:520px;height:310px;"></div>
+        <div id="T" class="box teacher" style="left:60px;top:340px;width:530px;height:170px;"><b>CrossEarth teacher</b><span>0.677 zero-shot (TTA)</span></div>
+        <div id="Tn" class="lab" style="left:60px;top:520px;">8,920 unlabelled tiles</div>
+
+        <div id="SA" class="box step" style="left:700px;top:150px;width:570px;height:190px;"><b>(a) Calibrated hard labels</b><span>self-train adapters + head</span></div>
+        <div id="RA" class="box res" style="left:1380px;top:150px;width:480px;height:190px;"><b>Self-trained CrossEarth</b><span>IoU 0.717</span></div>
+        <div id="SB" class="box step" style="left:700px;top:380px;width:570px;height:190px;"><b>(b) Soft maps</b><span>ResNet-34 student</span></div>
+        <div id="RB" class="box res" style="left:1380px;top:380px;width:480px;height:190px;"><b>Student, 3 seeds</b><span>IoU 0.706 ± 0.005</span></div>
+
+        <div id="O1" class="box ob" style="left:60px;top:700px;width:530px;height:170px;"><b>Open Buildings footprints</b><span>shifted 7 px S, 3 px W</span></div>
+        <div id="O2" class="box step" style="left:700px;top:700px;width:570px;height:170px;"><b>ResNet-34 U-Net</b><span>IoU 0.706</span></div>
+        <div id="O3" class="box ob" style="left:1380px;top:700px;width:480px;height:170px;"><b>City run, 168 km²</b><span>area / hand-area bias</span></div>
+        <div id="O4" class="box res" style="left:1380px;top:920px;width:480px;height:110px;"><b style="font-size:40px">5.3 to 6.0 GWp</b><span style="font-size:34px;margin-top:0">8.2 to 9.3 TWh/yr</span></div>
+
+        <div id="next">next step</div>
+        <div id="foot">*all 152 crops, fixed 0.5 threshold. Other scores: 76 test crops, threshold from calib.</div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power2.out" } });
+      const showBox = (id, t) => tl.fromTo(id, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6 }, t);
+      const drawLine = (id, t, d = 0.7) => {
+        const el = document.querySelector(id); const L = el.getTotalLength();
+        gsap.set(el, { strokeDasharray: L, strokeDashoffset: L });
+        tl.to(el, { strokeDashoffset: 0, duration: d, ease: "power1.inOut" }, t);
+      };
+      const head = (id, t) => tl.to(id, { opacity: 1, duration: 0.25 }, t);
+
+      /* AIRS fails box: single box with two lines, built in JS so the text is real DOM */
+      document.getElementById("A").remove();
+      const a2 = document.getElementById("A2");
+      a2.style.height = "150px"; a2.style.top = "90px";
+      a2.innerHTML = "<b>AIRS model on Jaipur</b><span>fails: IoU 0.154*</span>";
+
+      showBox("#A2", 0.3);
+      drawLine("#l_at", 1.6, 0.5); head("#h_at", 2.05);
+      showBox("#T", 2.2); tl.fromTo("#Tn", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 2.6);
+      drawLine("#l_ta", 3.2, 0.9); head("#h_ta", 4.05);
+      drawLine("#l_tb", 3.2, 0.9); head("#h_tb", 4.05);
+      showBox("#SA", 4.2); drawLine("#l_ar", 4.9, 0.5); head("#h_ar", 5.35); showBox("#RA", 5.4);
+      showBox("#SB", 6.2); drawLine("#l_br", 6.9, 0.5); head("#h_br", 7.35); showBox("#RB", 7.4);
+      showBox("#O1", 8.2); drawLine("#l_o1", 8.8, 0.5); head("#h_o1", 9.25); showBox("#O2", 9.3);
+      drawLine("#l_o2", 9.9, 0.5); head("#h_o2", 10.35); showBox("#O3", 10.4);
+      drawLine("#l_o3", 11.0, 0.4); head("#h_o3", 11.35); showBox("#O4", 11.4);
+      const dl = document.querySelector("#l_next"); gsap.set(dl, { opacity: 0 });
+      tl.to(dl, { opacity: 1, duration: 0.6 }, 12.0);
+      tl.to("#next", { opacity: 1, duration: 0.6 }, 12.1);
+      tl.to("#foot", { opacity: 1, duration: 0.6 }, 8.0);
+      tl.set({}, {}, 14.5);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
