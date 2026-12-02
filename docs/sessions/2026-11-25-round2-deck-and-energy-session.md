@@ -13,7 +13,7 @@ Everything here was checked against the repo or a Canva read at the time; "unver
 | Student IoU number | UNDECIDED, see section 4. User wants the final IoU shown without mentioning "better labels". Waiting on a choice between 0.724 (136 clean crops, TTA), 0.708 (166 best, TTA), 0.706 +- 0.005 (current). |
 | Energy slide (page 20) | Still shows 2.2 to 2.4 GWp / 3.4 to 3.7 TWh/yr, which came from SELF-TRAINED CROSSEARTH roofs. User decided the final model is the ResNet-34 student, so the energy must be recomputed with the student and the slide rewritten. |
 | Student energy recompute | A background agent was running on the DGX (outputs in `experiments/2026-11-25-student-energy/`, scripts `student_energy_city.py`, `compute_energy.py` already present). Its last message (interim) said the three city passes (one per seed) were running, about 9 minutes in total, and that it would then finish the energy table and README; the final result had NOT been read when these notes were written. Check that folder (`results.json`, `README.md`) first. |
-| Git | Committed and pushed to `master` on 2026-12-02 (see section 9). Imagery is withheld from the public repo. |
+| Git | Committed and pushed to `master` on 2026-12-02 (see section 9). Imagery was pushed later the same day (see section 9). |
 
 ## 2. Canva facts and gotchas
 
@@ -125,8 +125,8 @@ Committed to `master` (7 commits, text, code and chart-only figures):
 - Round 2 deck spec, visual plan, speech, review fix list (`docs/report/ppt_*.md`, `review_2026-11-25/`)
 - chart figures and figure scripts; this note
 
-**Withheld on purpose (still untracked, local only):** everything that embeds Jaipur tile imagery, because the repo is public and the imagery licence (section 6) is unresolved: `docs/report/figs` qualitative*/teacher_student/motivation_jaipur/qual_st+qual_v2 `img/`, `figs/v2` chain_tile, edge_zoom, ground_scale, jaipur_pair, shift_overlay; `docs/report/media` MP4s and tile/crop assets; `docs/report/versions` PNGs; `experiments/2026-11-25-codex-panel-check` PNG/JPG; `diagnostics/hand_labels/review_v2/masks` (masks only, held with the rest).
+**Imagery pushed (2 Dec 2026, after Sirjan said he has no problem with it):** the tile-bearing figures, clips, masks, deck PDFs and codex panel-check images went to `master` in six more commits (`21461fd` is the tip). The Google-imagery licence question in section 6 is therefore accepted by Sirjan, not resolved; the repo is public.
 
-**The deck itself** lives in Canva (`DAHb1dJgXQY`), not in git. Deck PDFs in `docs/report/versions/` are gitignored (`*.pdf`) and contain tile imagery, so they were not pushed. Back up an exported copy off-repo (Drive) instead.
+**The deck itself** lives in Canva (`DAHb1dJgXQY`), not in git. Deck PDFs in `docs/report/versions/` are matched by `.gitignore` (`*.pdf`) and were added with `git add -f`; they are 25 Nov snapshots, the live deck is in Canva.
 
 Still open: sections 8.1-8.5 (IoU choice, remaining slides, clips, A1-A6), decision on whether imagery-bearing figures may go public.
