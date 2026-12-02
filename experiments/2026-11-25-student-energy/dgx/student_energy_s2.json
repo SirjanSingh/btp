@@ -1,0 +1,36 @@
+{
+ "seed": 2,
+ "ckpt": "checkpoints_st/student_a2s_soft_s2.pth",
+ "n_crops": 166,
+ "n_calib": 85,
+ "n_test": 81,
+ "hand": {
+  "plain": {
+   "thr": 0.6,
+   "calib_iou": 0.6985809061319422,
+   "test_iou": 0.7014125399431012,
+   "area_ratio_calib": 1.0972477742803908,
+   "area_ratio_test": 0.9942032416872169
+  },
+  "tta8": {
+   "thr": 0.6,
+   "calib_iou": 0.7027954737918966,
+   "test_iou": 0.7065804641773987,
+   "area_ratio_calib": 1.0955530222002543,
+   "area_ratio_test": 0.9888810928486766
+  }
+ },
+ "city": {
+  "n_crops": 9072,
+  "thr_plain": 0.6,
+  "thr_tta8": 0.6,
+  "roof_km2_plain": 49.20581982010801,
+  "roof_km2_tta8": 49.09093160476401,
+  "panel_on_roof_km2_s2_6": 0.4666031307280001,
+  "panel_on_roof_km2_s3_4": 0.29314387690000004,
+  "panel_km2_all_s2_6": 0.4750327175440001,
+  "panel_km2_all_s3_4": 0.29754900394800005,
+  "roof_px_tta8": 693805919,
+  "seconds": 519.0305070877075
+ }
+}
