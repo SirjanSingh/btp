@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ground:#f3ecdc; --ink:#1f2a24; --green:#1e7450; --orange:#c8742b; --font-display:"Segoe UI", Arial, sans-serif; }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { margin:0; width:1920px; height:1080px; overflow:hidden; background:var(--ground); }
+      #root { position:relative; width:100%; height:100%; font-family:var(--font-display); color:var(--ink); }
+      .abs { position:absolute; }
+      #map { left:70px; top:50px; width:780px; height:780px; border:3px solid #8a8f8b; border-radius:6px; background:#fff; }
+      #tile { left:960px; top:50px; width:330px; height:330px; border:3px solid #8a8f8b; border-radius:6px; opacity:0; }
+      .cap { font-size:38px; color:#2b332e; }
+      .leg { font-size:42px; opacity:0; display:flex; align-items:center; }
+      .sw { width:54px; height:54px; border-radius:10px; margin-right:22px; border:2px solid #6c726e; }
+      .pct { margin-left:18px; font-weight:700; }
+      #axis { left:0; top:0; width:1920px; height:1080px; pointer-events:none; }
+      .tick { font-size:34px; fill:#2b332e; text-anchor:middle; font-family:var(--font-display); }
+      .mk { font-size:40px; font-weight:700; text-anchor:middle; font-family:var(--font-display); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14" data-width="1920" data-height="1080">
+      <div class="clip" data-start="0" data-duration="14" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px">
+        <canvas id="map" class="abs" width="512" height="512"></canvas>
+        <img id="tile" class="abs" src="assets/tile.png" alt="Jaipur tile" />
+        <div id="tilecap" class="abs cap" style="left:1310px;top:130px;width:560px;opacity:0;">Jaipur tile<br><span style="color:#565d58">teacher output, 0.27 to 0.73</span></div>
+        <div id="l1" class="abs leg" style="left:960px;top:430px;"><div class="sw" style="background:#1e7450"></div>roof, at or above 0.50<span class="pct" id="p1"></span></div>
+        <div id="l2" class="abs leg" style="left:960px;top:520px;"><div class="sw" style="background:#b5b2aa"></div>ignored, 0.30 to 0.50<span class="pct" id="p2"></span></div>
+        <div id="l3" class="abs leg" style="left:960px;top:610px;"><div class="sw" style="background:#cfe0ee"></div>background, at or below 0.30<span class="pct" id="p3"></span></div>
+        <div id="note" class="abs cap" style="left:960px;top:720px;width:880px;opacity:0;">Cut-offs were set on the calib crops. Pixels in the grey band are ignored in training.</div>
+        <svg id="axis" class="abs" viewBox="0 0 1920 1080">
+          <line x1="100" y1="960" x2="1820" y2="960" stroke="#1f2a24" stroke-width="5" />
+          <rect id="band" x="564.4" y="942" width="791.2" height="36" fill="#1e7450" opacity="0" />
+          <g id="ticks"></g>
+          <text id="bandtxt" x="960" y="862" class="tick" style="opacity:0;font-size:36px;font-weight:600;fill:#1e7450">teacher output sits in 0.27 to 0.73</text>
+          <g id="mhi" style="opacity:0"><line x1="0" y1="928" x2="0" y2="992" stroke="#1e7450" stroke-width="7"/><polygon points="0,926 -16,896 16,896" fill="#1e7450"/><text id="thi" class="mk" x="0" y="1048" fill="#1e7450">0.73</text></g>
+          <g id="mlo" style="opacity:0"><line x1="0" y1="928" x2="0" y2="992" stroke="#2f6fa8" stroke-width="7"/><polygon points="0,926 -16,896 16,896" fill="#2f6fa8"/><text id="tlo" class="mk" x="0" y="1048" fill="#2f6fa8">0.27</text></g>
+        </svg>
+      </div>
+    </div>
+    <script>
+      const B64 = "__B64__";
+      const LO = 0.2689, HI = 0.7324, W = 512;
+      const AX0 = 100, AXW = 1720;
+      const xOf = (p) => AX0 + p * AXW;
+      const NS = "http://www.w3.org/2000/svg", tk = document.getElementById("ticks");
+      [0, 0.25, 0.5, 0.75, 1].forEach((v) => {
+        const l = document.createElementNS(NS, "line"); l.setAttribute("x1", xOf(v)); l.setAttribute("x2", xOf(v));
+        l.setAttribute("y1", 950); l.setAttribute("y2", 972); l.setAttribute("stroke", "#1f2a24"); l.setAttribute("stroke-width", 4); tk.appendChild(l);
+        const t = document.createElementNS(NS, "text"); t.setAttribute("x", xOf(v)); t.setAttribute("y", 1010); t.setAttribute("class", "tick");
+        t.textContent = String(v); tk.appendChild(t);
+      });
+      const cv = document.getElementById("map"), ctx = cv.getContext("2d");
+      let P = null, out = ctx.createImageData(W, W);
+      const state = { up: 0.74, lo: 0.26, grey: 0 };
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const C0 = [243, 236, 220], C1 = [200, 116, 43];
+      function draw() {
+        if (!P) return;
+        const d = out.data; let nR = 0, nI = 0, nB = 0;
+        for (let k = 0; k < P.length; k++) {
+          const p = P[k]; let r, g, b;
+          if (p >= state.up) { r = 30; g = 116; b = 80; nR++; }
+          else if (p <= state.lo) { r = 207; g = 224; b = 238; nB++; }
+          else if (state.grey > 0.5) { r = 181; g = 178; b = 170; nI++; }
+          else { const t = (p - LO) / (HI - LO); r = lerp(C0[0], C1[0], t); g = lerp(C0[1], C1[1], t); b = lerp(C0[2], C1[2], t); }
+          const o = k * 4; d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255;
+        }
+        ctx.putImageData(out, 0, 0);
+        const n = P.length;
+        document.getElementById("p1").textContent = (100 * nR / n).toFixed(1) + "%";
+        if (state.grey > 0.5) {
+          document.getElementById("p2").textContent = (100 * nI / n).toFixed(1) + "%";
+          document.getElementById("p3").textContent = (100 * nB / n).toFixed(1) + "%";
+        } else { document.getElementById("p2").textContent = ""; document.getElementById("p3").textContent = ""; }
+        document.getElementById("mhi").setAttribute("transform", "translate(" + xOf(Math.min(state.up, 0.73)) + ",0)");
+        document.getElementById("mlo").setAttribute("transform", "translate(" + xOf(Math.max(state.lo, 0.27)) + ",0)");
+        document.getElementById("thi").textContent = Math.min(state.up, 0.73).toFixed(2);
+        document.getElementById("tlo").textContent = Math.max(state.lo, 0.27).toFixed(2);
+      }
+      const im = new Image();
+      im.onload = () => {
+        const c = document.createElement("canvas"); c.width = W; c.height = W; const x = c.getContext("2d");
+        x.drawImage(im, 0, 0); const px = x.getImageData(0, 0, W, W).data;
+        P = new Float32Array(W * W); for (let k = 0; k < P.length; k++) P[k] = LO + (px[k * 4] / 255) * (HI - LO);
+        draw();
+      };
+      im.src = "data:image/png;base64," + B64;
+
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power2.out" } });
+      tl.fromTo("#tile", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.2);
+      tl.fromTo("#tilecap", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.4);
+      tl.fromTo("#band", { opacity: 0 }, { opacity: 0.22, duration: 0.6 }, 0.6);
+      tl.fromTo("#bandtxt", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.8);
+      tl.to(["#mhi", "#mlo"], { opacity: 1, duration: 0.5 }, 1.2);
+      tl.to(state, { up: 0.50, duration: 3.4, ease: "power1.inOut", onUpdate: draw }, 1.8);
+      tl.fromTo("#l1", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 2.6);
+      tl.to(state, { lo: 0.30, duration: 2.4, ease: "power1.inOut", onUpdate: draw }, 5.8);
+      tl.fromTo("#l3", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 6.6);
+      tl.to(state, { grey: 1, duration: 0.01, onUpdate: draw }, 8.7);
+      tl.fromTo("#l2", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 8.8);
+      tl.fromTo("#note", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 9.6);
+      tl.set({}, {}, 14);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

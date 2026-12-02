@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ground:#f3ecdc; --ink:#1f2a24; --green:#1e7450; --orange:#c8742b; --font-display:"Segoe UI", Arial, sans-serif; }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { margin:0; width:1920px; height:1080px; overflow:hidden; background:var(--ground); }
+      #root { position:relative; width:100%; height:100%; font-family:var(--font-display); color:var(--ink); }
+      .abs { position:absolute; }
+      #crop { left:70px; top:60px; width:760px; height:760px; border:3px solid #8a8f8b; border-radius:6px; opacity:0; }
+      #blk { left:420px; top:421px; width:60px; height:38px; border:6px solid #c8742b; background:rgba(200,116,43,0.35); opacity:0; }
+      #blklab { left:500px; top:392px; font-size:40px; font-weight:700; background:#f3ecdc; color:#1f2a24; padding:6px 18px; border-radius:12px; opacity:0; border:3px solid #c8742b; }
+      .bx { left:1000px; width:760px; height:130px; border-radius:22px; background:#cfe3d8; display:flex; align-items:center; padding:0 36px; opacity:0; }
+      .bx .n { font-size:68px; font-weight:700; width:430px; }
+      .bx .u { font-size:38px; line-height:1.15; }
+      #b5 { background:#c8742b; color:#fff; }
+      .op { left:1100px; font-size:38px; color:#a85d1f; font-weight:600; opacity:0; display:flex; align-items:center; height:46px; }
+      .op i { display:inline-block; width:0; height:0; border-left:14px solid transparent; border-right:14px solid transparent; border-top:26px solid #1e7450; margin-right:22px; }
+      #cap { left:70px; top:880px; font-size:42px; color:#2b332e; opacity:0; width:760px; }
+      #hint { left:1000px; top:960px; font-size:34px; color:#4a524d; opacity:0; width:860px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="12.5" data-width="1920" data-height="1080">
+      <div class="clip" data-start="0" data-duration="12.5" data-track-index="0" style="position:absolute;left:0;top:0;width:1920px;height:1080px">
+        <img id="crop" class="abs" src="assets/crop.png" alt="Jaipur roof crop" />
+        <div id="blk" class="abs"></div>
+        <div id="blklab" class="abs">1,000 roof pixels (40 x 25)</div>
+
+        <div id="b1" class="abs bx" style="top:50px;"><div class="n" id="n1">0</div><div class="u">roof pixels</div></div>
+        <div id="o1" class="abs op" style="top:184px;"><i></i>x 0.266 x 0.266 m per pixel</div>
+        <div id="b2" class="abs bx" style="top:230px;"><div class="n" id="n2">0</div><div class="u">m2 of roof</div></div>
+        <div id="o2" class="abs op" style="top:364px;"><i></i>x 0.60 usable share</div>
+        <div id="b3" class="abs bx" style="top:410px;"><div class="n" id="n3">0</div><div class="u">m2 usable</div></div>
+        <div id="o3" class="abs op" style="top:544px;"><i></i>x 0.20 efficiency x 1 kW per m2</div>
+        <div id="b4" class="abs bx" style="top:590px;"><div class="n" id="n4">0</div><div class="u">kWp capacity</div></div>
+        <div id="o4" class="abs op" style="top:724px;"><i></i>x 1,630 kWh per kWp x 0.95 derate</div>
+        <div id="b5" class="abs bx" style="top:770px;"><div class="n" id="n5">0</div><div class="u">MWh per year</div></div>
+
+        <div id="cap" class="abs">worked example, one block of roof</div>
+        <div id="hint" class="abs">Constants are the slide's: GSD 0.266 m, k_usable 0.60, eta 0.20, PVOUT 1,630.</div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power2.out" } });
+      const fadeUp = (id, t) => tl.fromTo(id, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.55 }, t);
+      const count = (id, to, dec, t, d = 1.0) => {
+        const o = { v: 0 };
+        tl.to(o, { v: to, duration: d, ease: "power1.out", onUpdate: () => {
+          document.getElementById(id).textContent = dec ? o.v.toFixed(dec) : Math.round(o.v).toLocaleString("en-US");
+        } }, t);
+      };
+      tl.fromTo("#crop", { opacity: 0 }, { opacity: 1, duration: 0.7 }, 0.2);
+      tl.fromTo("#cap", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.6);
+      tl.fromTo("#blk", { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: 0.6, transformOrigin: "50% 50%" }, 1.2);
+      tl.fromTo("#blklab", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.7);
+      fadeUp("#b1", 2.4); count("n1", 1000, 0, 2.5);
+      fadeUp("#o1", 3.8); fadeUp("#b2", 4.1); count("n2", 70.8, 1, 4.2);
+      fadeUp("#o2", 5.5); fadeUp("#b3", 5.8); count("n3", 42.5, 1, 5.9);
+      fadeUp("#o3", 7.2); fadeUp("#b4", 7.5); count("n4", 8.5, 1, 7.6);
+      fadeUp("#o4", 8.9); fadeUp("#b5", 9.2); count("n5", 13.1, 1, 9.3);
+      tl.fromTo("#hint", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 10.2);
+      tl.set({}, {}, 12.5);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
