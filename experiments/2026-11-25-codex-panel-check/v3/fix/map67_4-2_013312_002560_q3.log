@@ -1,0 +1,31 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check\v3
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2114c-5a36-7d52-ac77-78d4c2a6085a
+--------
+user
+This is the SAME 1024 x 1024 aerial quarter of Jaipur (0.067 m/px) you annotated before, with your solar-panel polygons drawn on it
+(cyan = high/medium confidence, magenta = low). Your previous polygons, in pixel coordinates, are:
+[{"polygon": [[381, 862], [451, 855], [475, 922], [400, 933]], "confidence": "medium"}]
+
+Check them against the image and return the CORRECTED full list:
+- Delete any polygon that is not actually a PV panel (tank, tarp, painted or metal roof, skylight, shadow, water heater, plain roof).
+- Tighten any polygon that includes roof around the panels so it follows the panel edges; split row blocks separated by a roof gap.
+- Add any PV panels you missed (look especially for small dark grid rectangles on house roofs).
+Same rules and coordinate system as before. Do not run commands or create files. Answer only in the JSON schema.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[385,864],[451,857],[461,891],[394,899]],"confidence":"medium"},{"polygon":[[395,902],[462,895],[472,921],[401,930]],"confidence":"medium"}],"notes":"Split the rooftop array into two panel rows separated by a visible roof gap. No other clear PV panels found."}
+hook: Stop
+hook: Stop Failed
+tokens used
+3,584
+{"panels":[{"polygon":[[385,864],[451,857],[461,891],[394,899]],"confidence":"medium"},{"polygon":[[395,902],[462,895],[472,921],[401,930]],"confidence":"medium"}],"notes":"Split the rooftop array into two panel rows separated by a visible roof gap. No other clear PV panels found."}

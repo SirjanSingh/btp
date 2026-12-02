@@ -1,0 +1,38 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2111c-2e16-7811-9ec2-6f18f84f7fec
+--------
+user
+You are annotating ground truth for a solar-panel segmentation test.
+The attached image is a 1024 x 1024 pixel aerial crop of Jaipur, India (upsampled 2x, about 0.13 m per pixel) (a 136 m x 136 m area).
+Pixel coordinates: x from 0 (left) to 1024 (right), y from 0 (top) to 1024 (bottom).
+
+Scan the whole image systematically, quadrant by quadrant, before answering.
+Task: outline EVERY rooftop or ground-mounted solar PV array you can see.
+- Solar panels look like dark blue / dark grey / black rectangles, often in parallel rows, with a faint grid of cells,
+  usually on flat roofs. A small home system can be only 6 x 12 pixels.
+- Do NOT mark: water tanks (round or boxy, black/white), blue tarps or blue-painted roofs, metal sheet roofs,
+  shadows, cars, glass skylights, AC units, or dark wet patches.
+- One polygon per contiguous array (rows touching each other can be one polygon). Follow the array outline tightly,
+  in pixel coordinates of THIS image, at least 4 points, clockwise.
+- confidence: high if certain it is PV, medium if likely, low if a guess.
+- If there are no panels, return an empty list.
+Do not run any commands and do not create files; just look at the image and answer in the JSON schema.
+In notes, say briefly where the panels are and anything ambiguous.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[137,0],[309,0],[278,124],[116,81]],"confidence":"high"},{"polygon":[[372,5],[608,62],[593,111],[353,55]],"confidence":"high"},{"polygon":[[414,106],[606,149],[587,201],[394,157]],"confidence":"high"},{"polygon":[[77,95],[135,114],[116,178],[57,157]],"confidence":"high"},{"polygon":[[48,155],[110,175],[79,287],[7,265]],"confidence":"high"},{"polygon":[[38,284],[75,299],[28,449],[0,440],[0,389]],"confidence":"medium"},{"polygon":[[215,211],[294,233],[247,423],[154,397]],"confidence":"high"},{"polygon":[[144,423],[218,445],[165,608],[82,582]],"confidence":"high"},{"polygon":[[0,661],[104,690],[76,790],[0,769]],"confidence":"medium"},{"polygon":[[1001,797],[1024,804],[1024,1024],[937,1024]],"confidence":"medium"}],"notes":"Arrays are concentrated on the upper and left roofs, with another along the lower right edge. The left-edge and lower-right outlines are less certain because the arrays are clipped or partly obscured."}
+hook: Stop
+hook: Stop Failed
+tokens used
+6,050
+{"panels":[{"polygon":[[137,0],[309,0],[278,124],[116,81]],"confidence":"high"},{"polygon":[[372,5],[608,62],[593,111],[353,55]],"confidence":"high"},{"polygon":[[414,106],[606,149],[587,201],[394,157]],"confidence":"high"},{"polygon":[[77,95],[135,114],[116,178],[57,157]],"confidence":"high"},{"polygon":[[48,155],[110,175],[79,287],[7,265]],"confidence":"high"},{"polygon":[[38,284],[75,299],[28,449],[0,440],[0,389]],"confidence":"medium"},{"polygon":[[215,211],[294,233],[247,423],[154,397]],"confidence":"high"},{"polygon":[[144,423],[218,445],[165,608],[82,582]],"confidence":"high"},{"polygon":[[0,661],[104,690],[76,790],[0,769]],"confidence":"medium"},{"polygon":[[1001,797],[1024,804],[1024,1024],[937,1024]],"confidence":"medium"}],"notes":"Arrays are concentrated on the upper and left roofs, with another along the lower right edge. The left-edge and lower-right outlines are less certain because the arrays are clipped or partly obscured."}

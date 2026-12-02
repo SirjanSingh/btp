@@ -1,0 +1,1 @@
+{"panels":[{"polygon":[[493,164],[688,79],[725,78],[752,145],[524,255],[496,216]],"confidence":"high"},{"polygon":[[751,82],[814,57],[846,68],[876,133],[775,176]],"confidence":"high"},{"polygon":[[717,486],[871,410],[915,498],[754,559]],"confidence":"high"}],"notes":"Removed the dark strip above the lower panel array; it lacks a visible PV grid."}

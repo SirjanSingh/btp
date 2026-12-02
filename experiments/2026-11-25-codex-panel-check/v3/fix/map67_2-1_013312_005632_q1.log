@@ -1,0 +1,31 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check\v3
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a21140-52fb-76c0-9074-01089add9882
+--------
+user
+This is the SAME 1024 x 1024 aerial quarter of Jaipur (0.067 m/px) you annotated before, with your solar-panel polygons drawn on it
+(cyan = high/medium confidence, magenta = low). Your previous polygons, in pixel coordinates, are:
+[{"polygon": [[0, 172], [196, 228], [174, 307], [0, 255]], "confidence": "high"}, {"polygon": [[0, 298], [165, 345], [143, 415], [0, 370]], "confidence": "high"}]
+
+Check them against the image and return the CORRECTED full list:
+- Delete any polygon that is not actually a PV panel (tank, tarp, painted or metal roof, skylight, shadow, water heater, plain roof).
+- Tighten any polygon that includes roof around the panels so it follows the panel edges; split row blocks separated by a roof gap.
+- Add any PV panels you missed (look especially for small dark grid rectangles on house roofs).
+Same rules and coordinate system as before. Do not run commands or create files. Answer only in the JSON schema.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[1,176],[192,230],[173,303],[1,254]],"confidence":"high"},{"polygon":[[1,303],[160,347],[140,407],[1,368]],"confidence":"high"}],"notes":"Tightened both panel outlines to exclude surrounding roof and the dark obstruction near the lower right of the second array. No additional clear PV panels are visible."}
+hook: Stop
+hook: Stop Failed
+tokens used
+3,194
+{"panels":[{"polygon":[[1,176],[192,230],[173,303],[1,254]],"confidence":"high"},{"polygon":[[1,303],[160,347],[140,407],[1,368]],"confidence":"high"}],"notes":"Tightened both panel outlines to exclude surrounding roof and the dark obstruction near the lower right of the second array. No additional clear PV panels are visible."}

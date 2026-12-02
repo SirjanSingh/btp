@@ -1,0 +1,9 @@
+This is the SAME 1024 x 1024 aerial quarter of Jaipur (0.067 m/px) you annotated before, with your solar-panel polygons drawn on it
+(cyan = high/medium confidence, magenta = low). Your previous polygons, in pixel coordinates, are:
+[{"polygon": [[0, 0], [105, 0], [0, 77]], "confidence": "medium"}, {"polygon": [[0, 90], [154, 0], [217, 0], [24, 162], [0, 148]], "confidence": "medium"}, {"polygon": [[28, 177], [238, 18], [286, 78], [70, 234]], "confidence": "high"}, {"polygon": [[79, 247], [287, 99], [342, 165], [176, 286]], "confidence": "high"}, {"polygon": [[191, 279], [340, 174], [369, 210], [220, 311]], "confidence": "medium"}, {"polygon": [[202, 506], [310, 427], [385, 527], [267, 607]], "confidence": "high"}, {"polygon": [[361, 685], [481, 607], [550, 719], [430, 790]], "confidence": "medium"}, {"polygon": [[470, 625], [578, 552], [655, 658], [539, 735]], "confidence": "medium"}]
+
+Check them against the image and return the CORRECTED full list:
+- Delete any polygon that is not actually a PV panel (tank, tarp, painted or metal roof, skylight, shadow, water heater, plain roof).
+- Tighten any polygon that includes roof around the panels so it follows the panel edges; split row blocks separated by a roof gap.
+- Add any PV panels you missed (look especially for small dark grid rectangles on house roofs).
+Same rules and coordinate system as before. Do not run commands or create files. Answer only in the JSON schema.

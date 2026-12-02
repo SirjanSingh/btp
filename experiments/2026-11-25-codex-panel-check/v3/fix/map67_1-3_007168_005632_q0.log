@@ -1,0 +1,31 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check\v3
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2113e-4657-7fd2-ba76-50faf863b681
+--------
+user
+This is the SAME 1024 x 1024 aerial quarter of Jaipur (0.067 m/px) you annotated before, with your solar-panel polygons drawn on it
+(cyan = high/medium confidence, magenta = low). Your previous polygons, in pixel coordinates, are:
+[{"polygon": [[625, 0], [746, 0], [779, 151], [655, 170]], "confidence": "high"}, {"polygon": [[673, 659], [858, 638], [877, 733], [693, 756]], "confidence": "high"}, {"polygon": [[219, 870], [341, 854], [352, 920], [218, 939]], "confidence": "medium"}]
+
+Check them against the image and return the CORRECTED full list:
+- Delete any polygon that is not actually a PV panel (tank, tarp, painted or metal roof, skylight, shadow, water heater, plain roof).
+- Tighten any polygon that includes roof around the panels so it follows the panel edges; split row blocks separated by a roof gap.
+- Add any PV panels you missed (look especially for small dark grid rectangles on house roofs).
+Same rules and coordinate system as before. Do not run commands or create files. Answer only in the JSON schema.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[627,1],[746,1],[778,151],[655,169]],"confidence":"high"},{"polygon":[[675,658],[858,640],[875,732],[693,754]],"confidence":"high"},{"polygon":[[221,870],[340,855],[350,920],[219,936]],"confidence":"medium"}],"notes":""}
+hook: Stop
+hook: Stop Failed
+tokens used
+3,673
+{"panels":[{"polygon":[[627,1],[746,1],[778,151],[655,169]],"confidence":"high"},{"polygon":[[675,658],[858,640],[875,732],[693,754]],"confidence":"high"},{"polygon":[[221,870],[340,855],[350,920],[219,936]],"confidence":"medium"}],"notes":""}

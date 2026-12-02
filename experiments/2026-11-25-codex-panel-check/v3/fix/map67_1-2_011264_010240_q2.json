@@ -1,0 +1,1 @@
+{"panels":[{"polygon":[[501,229],[584,203],[622,286],[528,315]],"confidence":"high"},{"polygon":[[215,605],[276,570],[338,667],[273,702]],"confidence":"medium"},{"polygon":[[575,482],[623,455],[658,520],[607,548]],"confidence":"medium"}],"notes":"Tightened the three polygons to the visible panel edges. No additional grid rectangle is clear enough to identify as PV."}

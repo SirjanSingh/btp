@@ -1,0 +1,38 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2111d-eecf-7833-936e-d19fe8d398cb
+--------
+user
+You are annotating ground truth for a solar-panel segmentation test.
+The attached image is a 1024 x 1024 pixel aerial crop of Jaipur, India (upsampled 2x, about 0.13 m per pixel) (a 136 m x 136 m area).
+Pixel coordinates: x from 0 (left) to 1024 (right), y from 0 (top) to 1024 (bottom).
+
+Scan the whole image systematically, quadrant by quadrant, before answering.
+Task: outline EVERY rooftop or ground-mounted solar PV array you can see.
+- Solar panels look like dark blue / dark grey / black rectangles, often in parallel rows, with a faint grid of cells,
+  usually on flat roofs. A small home system can be only 6 x 12 pixels.
+- Do NOT mark: water tanks (round or boxy, black/white), blue tarps or blue-painted roofs, metal sheet roofs,
+  shadows, cars, glass skylights, AC units, or dark wet patches.
+- One polygon per contiguous array (rows touching each other can be one polygon). Follow the array outline tightly,
+  in pixel coordinates of THIS image, at least 4 points, clockwise.
+- confidence: high if certain it is PV, medium if likely, low if a guess.
+- If there are no panels, return an empty list.
+Do not run any commands and do not create files; just look at the image and answer in the JSON schema.
+In notes, say briefly where the panels are and anything ambiguous.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[423,149],[538,219],[510,260],[395,190]],"confidence":"high"},{"polygon":[[396,475],[453,507],[430,545],[376,512]],"confidence":"high"},{"polygon":[[311,654],[348,675],[331,709],[294,688]],"confidence":"medium"},{"polygon":[[271,706],[312,730],[292,762],[252,738]],"confidence":"medium"},{"polygon":[[926,606],[987,646],[968,676],[907,637]],"confidence":"medium"},{"polygon":[[924,653],[990,693],[974,719],[908,679]],"confidence":"medium"}],"notes":"Clear arrays are near the top center and just southwest of the central intersection. Smaller, less distinct panel-like groups appear on the blue roof in the southwest and on the roof in the southeast; the blue roof covering itself is excluded."}
+hook: Stop
+hook: Stop Failed
+tokens used
+5,064
+{"panels":[{"polygon":[[423,149],[538,219],[510,260],[395,190]],"confidence":"high"},{"polygon":[[396,475],[453,507],[430,545],[376,512]],"confidence":"high"},{"polygon":[[311,654],[348,675],[331,709],[294,688]],"confidence":"medium"},{"polygon":[[271,706],[312,730],[292,762],[252,738]],"confidence":"medium"},{"polygon":[[926,606],[987,646],[968,676],[907,637]],"confidence":"medium"},{"polygon":[[924,653],[990,693],[974,719],[908,679]],"confidence":"medium"}],"notes":"Clear arrays are near the top center and just southwest of the central intersection. Smaller, less distinct panel-like groups appear on the blue roof in the southwest and on the roof in the southeast; the blue roof covering itself is excluded."}

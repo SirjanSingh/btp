@@ -1,0 +1,43 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check\v3
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a21145-e029-7233-bedd-a164fa4466b7
+--------
+user
+You are making pixel-accurate ground truth for a solar-panel segmentation test. Precision of the outline matters.
+The attached image is ONE QUARTER of an aerial photo of Jaipur, India, enlarged 4x: 1024 x 1024 pixels, about 0.067 m per pixel,
+covering 68 m x 68 m. Coordinates: x 0 (left) to 1024 (right), y 0 (top) to 1024 (bottom).
+
+What PV panels look like here: dark blue, dark grey or near-black flat rectangles with a fine regular grid of cells,
+usually in one or more parallel rows on a flat roof, often slightly tilted so each row has a thin bright edge on one side.
+A small home system is about 25 x 50 pixels here; large ones are long row blocks.
+
+What is NOT a panel (do not mark): black or white water tanks (round or boxy), blue tarps, blue/grey painted roofs,
+corrugated metal sheet roofs, glass skylights or white translucent roofs, shadows, cars, AC units, solar water heaters
+(small tilted box with a round tank on top), dark wet or stained concrete, rooftop gardens.
+
+Rules:
+1. Scan the image in a 3 x 3 grid of regions, one by one, before answering.
+2. Outline ONLY the panel surface itself. Follow the panel edges tightly; do not include roof around the panels.
+   If panel rows are separated by a visible gap of roof, give each row block its own polygon.
+3. Polygons in pixel coordinates of THIS image, 4 to 12 points, in order around the outline.
+4. confidence: high = clearly PV; medium = probably PV; low = possible.
+5. Panels cut by the image edge: outline the visible part up to the edge.
+6. No panels -> empty list.
+Do not run commands or create files. Answer only in the JSON schema; notes = one line on what you marked and anything ambiguous.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[],"notes":"No clearly identifiable PV panel surfaces; the dark areas at the lower right appear to be roofs or shadows."}
+hook: Stop
+hook: Stop Failed
+tokens used
+3,031
+{"panels":[],"notes":"No clearly identifiable PV panel surfaces; the dark areas at the lower right appear to be roofs or shadows."}

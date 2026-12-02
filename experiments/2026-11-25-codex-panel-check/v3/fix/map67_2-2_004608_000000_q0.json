@@ -1,0 +1,1 @@
+{"panels":[{"polygon":[[57,512],[163,518],[169,574],[53,572]],"confidence":"medium"},{"polygon":[[901,541],[997,548],[1001,632],[895,624]],"confidence":"medium"},{"polygon":[[441,832],[588,841],[592,923],[430,920]],"confidence":"medium"}],"notes":"Tightened the three polygons to the visible panel edges. No additional PV panels are clear enough to add."}

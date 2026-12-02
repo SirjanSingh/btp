@@ -1,0 +1,38 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2111c-cef0-7163-8186-7a4a7de5f87d
+--------
+user
+You are annotating ground truth for a solar-panel segmentation test.
+The attached image is a 1024 x 1024 pixel aerial crop of Jaipur, India (upsampled 2x, about 0.13 m per pixel) (a 136 m x 136 m area).
+Pixel coordinates: x from 0 (left) to 1024 (right), y from 0 (top) to 1024 (bottom).
+
+Scan the whole image systematically, quadrant by quadrant, before answering.
+Task: outline EVERY rooftop or ground-mounted solar PV array you can see.
+- Solar panels look like dark blue / dark grey / black rectangles, often in parallel rows, with a faint grid of cells,
+  usually on flat roofs. A small home system can be only 6 x 12 pixels.
+- Do NOT mark: water tanks (round or boxy, black/white), blue tarps or blue-painted roofs, metal sheet roofs,
+  shadows, cars, glass skylights, AC units, or dark wet patches.
+- One polygon per contiguous array (rows touching each other can be one polygon). Follow the array outline tightly,
+  in pixel coordinates of THIS image, at least 4 points, clockwise.
+- confidence: high if certain it is PV, medium if likely, low if a guess.
+- If there are no panels, return an empty list.
+Do not run any commands and do not create files; just look at the image and answer in the JSON schema.
+In notes, say briefly where the panels are and anything ambiguous.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[475,212],[531,238],[512,276],[457,249]],"confidence":"high"},{"polygon":[[645,143],[694,170],[664,231],[614,203]],"confidence":"high"},{"polygon":[[280,361],[325,389],[291,451],[247,421]],"confidence":"high"},{"polygon":[[417,359],[458,387],[419,448],[378,420]],"confidence":"medium"},{"polygon":[[64,488],[119,525],[84,578],[30,539]],"confidence":"medium"},{"polygon":[[441,516],[485,546],[450,606],[405,577]],"confidence":"medium"},{"polygon":[[598,542],[652,581],[617,629],[563,591]],"confidence":"high"},{"polygon":[[992,188],[1024,201],[1024,254],[970,231]],"confidence":"medium"},{"polygon":[[43,686],[90,716],[55,767],[7,737]],"confidence":"medium"},{"polygon":[[273,705],[326,742],[288,794],[237,758]],"confidence":"medium"},{"polygon":[[817,694],[867,731],[828,788],[779,750]],"confidence":"high"},{"polygon":[[729,860],[777,894],[740,948],[692,914]],"confidence":"high"},{"polygon":[[837,856],[884,889],[847,940],[799,908]],"confidence":"medium"},{"polygon":[[791,972],[849,1008],[839,1024],[757,1024]],"confidence":"medium"}],"notes":"Arrays are scattered across the rooftops, with the clearest groups near the upper centre and lower right. Several small, partly shaded roof patches are ambiguous; blue roof coverings were excluded."}
+hook: Stop
+hook: Stop Failed
+tokens used
+9,852
+{"panels":[{"polygon":[[475,212],[531,238],[512,276],[457,249]],"confidence":"high"},{"polygon":[[645,143],[694,170],[664,231],[614,203]],"confidence":"high"},{"polygon":[[280,361],[325,389],[291,451],[247,421]],"confidence":"high"},{"polygon":[[417,359],[458,387],[419,448],[378,420]],"confidence":"medium"},{"polygon":[[64,488],[119,525],[84,578],[30,539]],"confidence":"medium"},{"polygon":[[441,516],[485,546],[450,606],[405,577]],"confidence":"medium"},{"polygon":[[598,542],[652,581],[617,629],[563,591]],"confidence":"high"},{"polygon":[[992,188],[1024,201],[1024,254],[970,231]],"confidence":"medium"},{"polygon":[[43,686],[90,716],[55,767],[7,737]],"confidence":"medium"},{"polygon":[[273,705],[326,742],[288,794],[237,758]],"confidence":"medium"},{"polygon":[[817,694],[867,731],[828,788],[779,750]],"confidence":"high"},{"polygon":[[729,860],[777,894],[740,948],[692,914]],"confidence":"high"},{"polygon":[[837,856],[884,889],[847,940],[799,908]],"confidence":"medium"},{"polygon":[[791,972],[849,1008],[839,1024],[757,1024]],"confidence":"medium"}],"notes":"Arrays are scattered across the rooftops, with the clearest groups near the upper centre and lower right. Several small, partly shaded roof patches are ambiguous; blue roof coverings were excluded."}

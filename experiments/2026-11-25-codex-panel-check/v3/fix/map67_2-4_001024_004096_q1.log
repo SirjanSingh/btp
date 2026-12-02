@@ -1,0 +1,31 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check\v3
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a21142-bbdb-7e80-9ffd-66c95261dcc4
+--------
+user
+This is the SAME 1024 x 1024 aerial quarter of Jaipur (0.067 m/px) you annotated before, with your solar-panel polygons drawn on it
+(cyan = high/medium confidence, magenta = low). Your previous polygons, in pixel coordinates, are:
+[{"polygon": [[0, 433], [38, 396], [91, 449], [47, 506], [0, 464]], "confidence": "medium"}, {"polygon": [[220, 371], [286, 290], [358, 341], [296, 433]], "confidence": "medium"}, {"polygon": [[933, 374], [1024, 346], [1024, 447], [963, 467]], "confidence": "medium"}]
+
+Check them against the image and return the CORRECTED full list:
+- Delete any polygon that is not actually a PV panel (tank, tarp, painted or metal roof, skylight, shadow, water heater, plain roof).
+- Tighten any polygon that includes roof around the panels so it follows the panel edges; split row blocks separated by a roof gap.
+- Add any PV panels you missed (look especially for small dark grid rectangles on house roofs).
+Same rules and coordinate system as before. Do not run commands or create files. Answer only in the JSON schema.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[1,434],[38,400],[87,449],[47,500],[1,462]],"confidence":"medium"},{"polygon":[[225,370],[286,297],[352,343],[296,426]],"confidence":"medium"},{"polygon":[[939,377],[1024,352],[1024,442],[965,461]],"confidence":"medium"}],"notes":"Tightened the three visible PV arrays. No additional clear PV panels are visible."}
+hook: Stop
+hook: Stop Failed
+tokens used
+4,107
+{"panels":[{"polygon":[[1,434],[38,400],[87,449],[47,500],[1,462]],"confidence":"medium"},{"polygon":[[225,370],[286,297],[352,343],[296,426]],"confidence":"medium"},{"polygon":[[939,377],[1024,352],[1024,442],[965,461]],"confidence":"medium"}],"notes":"Tightened the three visible PV arrays. No additional clear PV panels are visible."}

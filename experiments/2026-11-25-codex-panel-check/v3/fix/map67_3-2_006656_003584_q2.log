@@ -1,0 +1,31 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check\v3
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a21147-0a62-7c32-8c90-99c54bb6e009
+--------
+user
+This is the SAME 1024 x 1024 aerial quarter of Jaipur (0.067 m/px) you annotated before, with your solar-panel polygons drawn on it
+(cyan = high/medium confidence, magenta = low). Your previous polygons, in pixel coordinates, are:
+[{"polygon": [[566, 344], [741, 371], [744, 428], [733, 518], [539, 504]], "confidence": "high"}, {"polygon": [[514, 652], [652, 678], [646, 818], [489, 802]], "confidence": "high"}, {"polygon": [[230, 698], [318, 712], [307, 787], [217, 771]], "confidence": "medium"}]
+
+Check them against the image and return the CORRECTED full list:
+- Delete any polygon that is not actually a PV panel (tank, tarp, painted or metal roof, skylight, shadow, water heater, plain roof).
+- Tighten any polygon that includes roof around the panels so it follows the panel edges; split row blocks separated by a roof gap.
+- Add any PV panels you missed (look especially for small dark grid rectangles on house roofs).
+Same rules and coordinate system as before. Do not run commands or create files. Answer only in the JSON schema.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[567,346],[741,372],[743,427],[732,516],[541,503]],"confidence":"high"},{"polygon":[[514,655],[651,679],[645,816],[491,801]],"confidence":"high"},{"polygon":[[231,700],[317,713],[306,785],[219,770]],"confidence":"medium"}],"notes":"Tightened the three visible PV arrays to their panel edges. No additional PV panels are sufficiently clear."}
+hook: Stop
+hook: Stop Failed
+tokens used
+4,636
+{"panels":[{"polygon":[[567,346],[741,372],[743,427],[732,516],[541,503]],"confidence":"high"},{"polygon":[[514,655],[651,679],[645,816],[491,801]],"confidence":"high"},{"polygon":[[231,700],[317,713],[306,785],[219,770]],"confidence":"medium"}],"notes":"Tightened the three visible PV arrays to their panel edges. No additional PV panels are sufficiently clear."}

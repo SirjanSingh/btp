@@ -1,0 +1,38 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2111c-423e-7713-b50a-93fde38bff64
+--------
+user
+You are annotating ground truth for a solar-panel segmentation test.
+The attached image is a 1024 x 1024 pixel aerial crop of Jaipur, India (upsampled 2x, about 0.13 m per pixel) (a 136 m x 136 m area).
+Pixel coordinates: x from 0 (left) to 1024 (right), y from 0 (top) to 1024 (bottom).
+
+Scan the whole image systematically, quadrant by quadrant, before answering.
+Task: outline EVERY rooftop or ground-mounted solar PV array you can see.
+- Solar panels look like dark blue / dark grey / black rectangles, often in parallel rows, with a faint grid of cells,
+  usually on flat roofs. A small home system can be only 6 x 12 pixels.
+- Do NOT mark: water tanks (round or boxy, black/white), blue tarps or blue-painted roofs, metal sheet roofs,
+  shadows, cars, glass skylights, AC units, or dark wet patches.
+- One polygon per contiguous array (rows touching each other can be one polygon). Follow the array outline tightly,
+  in pixel coordinates of THIS image, at least 4 points, clockwise.
+- confidence: high if certain it is PV, medium if likely, low if a guess.
+- If there are no panels, return an empty list.
+Do not run any commands and do not create files; just look at the image and answer in the JSON schema.
+In notes, say briefly where the panels are and anything ambiguous.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[17,249],[77,252],[76,287],[16,283]],"confidence":"medium"},{"polygon":[[216,414],[304,418],[302,461],[213,456]],"confidence":"medium"},{"polygon":[[450,270],[493,274],[493,313],[447,310]],"confidence":"high"},{"polygon":[[496,310],[533,317],[532,354],[493,346]],"confidence":"medium"},{"polygon":[[602,380],[627,381],[626,438],[600,437]],"confidence":"medium"},{"polygon":[[647,445],[700,446],[700,515],[646,514]],"confidence":"high"},{"polygon":[[201,499],[259,500],[256,549],[198,546]],"confidence":"high"}],"notes":"Arrays appear on roofs in the upper-left, center, and upper-right portions of the crop. The pale blue arrays on the left and the smaller center-roof arrays are less distinct; rooftop equipment and shadowed areas were excluded."}
+hook: Stop
+hook: Stop Failed
+tokens used
+4,861
+{"panels":[{"polygon":[[17,249],[77,252],[76,287],[16,283]],"confidence":"medium"},{"polygon":[[216,414],[304,418],[302,461],[213,456]],"confidence":"medium"},{"polygon":[[450,270],[493,274],[493,313],[447,310]],"confidence":"high"},{"polygon":[[496,310],[533,317],[532,354],[493,346]],"confidence":"medium"},{"polygon":[[602,380],[627,381],[626,438],[600,437]],"confidence":"medium"},{"polygon":[[647,445],[700,446],[700,515],[646,514]],"confidence":"high"},{"polygon":[[201,499],[259,500],[256,549],[198,546]],"confidence":"high"}],"notes":"Arrays appear on roofs in the upper-left, center, and upper-right portions of the crop. The pale blue arrays on the left and the smaller center-roof arrays are less distinct; rooftop equipment and shadowed areas were excluded."}

@@ -1,0 +1,38 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2111d-4a87-72b3-ae08-f0f1ef2a81c7
+--------
+user
+You are annotating ground truth for a solar-panel segmentation test.
+The attached image is a 1024 x 1024 pixel aerial crop of Jaipur, India (upsampled 2x, about 0.13 m per pixel) (a 136 m x 136 m area).
+Pixel coordinates: x from 0 (left) to 1024 (right), y from 0 (top) to 1024 (bottom).
+
+Scan the whole image systematically, quadrant by quadrant, before answering.
+Task: outline EVERY rooftop or ground-mounted solar PV array you can see.
+- Solar panels look like dark blue / dark grey / black rectangles, often in parallel rows, with a faint grid of cells,
+  usually on flat roofs. A small home system can be only 6 x 12 pixels.
+- Do NOT mark: water tanks (round or boxy, black/white), blue tarps or blue-painted roofs, metal sheet roofs,
+  shadows, cars, glass skylights, AC units, or dark wet patches.
+- One polygon per contiguous array (rows touching each other can be one polygon). Follow the array outline tightly,
+  in pixel coordinates of THIS image, at least 4 points, clockwise.
+- confidence: high if certain it is PV, medium if likely, low if a guess.
+- If there are no panels, return an empty list.
+Do not run any commands and do not create files; just look at the image and answer in the JSON schema.
+In notes, say briefly where the panels are and anything ambiguous.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[283,687],[378,699],[368,777],[270,765]],"confidence":"high"},{"polygon":[[253,834],[327,844],[318,925],[246,915]],"confidence":"high"},{"polygon":[[743,764],[827,776],[814,837],[732,827]],"confidence":"high"},{"polygon":[[975,906],[1024,913],[1024,1014],[958,1005]],"confidence":"medium"}],"notes":"Arrays are on rooftops in the lower-left, center-right, and lower-right parts of the image. The array cropped by the right edge is less certain."}
+hook: Stop
+hook: Stop Failed
+tokens used
+3,834
+{"panels":[{"polygon":[[283,687],[378,699],[368,777],[270,765]],"confidence":"high"},{"polygon":[[253,834],[327,844],[318,925],[246,915]],"confidence":"high"},{"polygon":[[743,764],[827,776],[814,837],[732,827]],"confidence":"high"},{"polygon":[[975,906],[1024,913],[1024,1014],[958,1005]],"confidence":"medium"}],"notes":"Arrays are on rooftops in the lower-left, center-right, and lower-right parts of the image. The array cropped by the right edge is less certain."}

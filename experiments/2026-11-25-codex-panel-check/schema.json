@@ -1,0 +1,6 @@
+{"type":"object","additionalProperties":false,"required":["panels","notes"],
+ "properties":{
+  "panels":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["polygon","confidence"],
+     "properties":{"polygon":{"type":"array","items":{"type":"array","items":{"type":"number"}}},
+                   "confidence":{"type":"string","enum":["high","medium","low"]}}}},
+  "notes":{"type":"string"}}}

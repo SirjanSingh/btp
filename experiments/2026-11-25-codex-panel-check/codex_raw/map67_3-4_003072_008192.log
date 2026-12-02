@@ -1,0 +1,94 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2111d-bd8e-72d1-9345-9e066fd8553b
+--------
+user
+You are annotating ground truth for a solar-panel segmentation test.
+The attached image is a 1024 x 1024 pixel aerial crop of Jaipur, India (upsampled 2x, about 0.13 m per pixel) (a 136 m x 136 m area).
+Pixel coordinates: x from 0 (left) to 1024 (right), y from 0 (top) to 1024 (bottom).
+
+Scan the whole image systematically, quadrant by quadrant, before answering.
+Task: outline EVERY rooftop or ground-mounted solar PV array you can see.
+- Solar panels look like dark blue / dark grey / black rectangles, often in parallel rows, with a faint grid of cells,
+  usually on flat roofs. A small home system can be only 6 x 12 pixels.
+- Do NOT mark: water tanks (round or boxy, black/white), blue tarps or blue-painted roofs, metal sheet roofs,
+  shadows, cars, glass skylights, AC units, or dark wet patches.
+- One polygon per contiguous array (rows touching each other can be one polygon). Follow the array outline tightly,
+  in pixel coordinates of THIS image, at least 4 points, clockwise.
+- confidence: high if certain it is PV, medium if likely, low if a guess.
+- If there are no panels, return an empty list.
+Do not run any commands and do not create files; just look at the image and answer in the JSON schema.
+In notes, say briefly where the panels are and anything ambiguous.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{
+  "panels": [
+    {
+      "polygon": [[858, 174], [925, 188], [919, 217], [851, 204]],
+      "confidence": "high"
+    },
+    {
+      "polygon": [[848, 219], [916, 233], [909, 263], [840, 249]],
+      "confidence": "high"
+    },
+    {
+      "polygon": [[837, 266], [906, 280], [899, 310], [829, 296]],
+      "confidence": "high"
+    },
+    {
+      "polygon": [[826, 311], [896, 325], [888, 354], [819, 340]],
+      "confidence": "high"
+    },
+    {
+      "polygon": [[748, 481], [949, 516], [934, 555], [731, 519]],
+      "confidence": "high"
+    },
+    {
+      "polygon": [[0, 510], [36, 523], [24, 585], [0, 579]],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Four separate rows are on the upper-right roof, a larger array is on the center-right roof, and a partially cropped array is at the left edge. The left-edge outline is less certain because the array continues beyond the image."
+}
+hook: Stop
+hook: Stop Failed
+tokens used
+4,506
+{
+  "panels": [
+    {
+      "polygon": [[858, 174], [925, 188], [919, 217], [851, 204]],
+      "confidence": "high"
+    },
+    {
+      "polygon": [[848, 219], [916, 233], [909, 263], [840, 249]],
+      "confidence": "high"
+    },
+    {
+      "polygon": [[837, 266], [906, 280], [899, 310], [829, 296]],
+      "confidence": "high"
+    },
+    {
+      "polygon": [[826, 311], [896, 325], [888, 354], [819, 340]],
+      "confidence": "high"
+    },
+    {
+      "polygon": [[748, 481], [949, 516], [934, 555], [731, 519]],
+      "confidence": "high"
+    },
+    {
+      "polygon": [[0, 510], [36, 523], [24, 585], [0, 579]],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Four separate rows are on the upper-right roof, a larger array is on the center-right roof, and a partially cropped array is at the left edge. The left-edge outline is less certain because the array continues beyond the image."
+}

@@ -1,0 +1,43 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check\v3
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2113c-f0af-7972-8cc4-3df77ffc6e1d
+--------
+user
+You are making pixel-accurate ground truth for a solar-panel segmentation test. Precision of the outline matters.
+The attached image is ONE QUARTER of an aerial photo of Jaipur, India, enlarged 4x: 1024 x 1024 pixels, about 0.067 m per pixel,
+covering 68 m x 68 m. Coordinates: x 0 (left) to 1024 (right), y 0 (top) to 1024 (bottom).
+
+What PV panels look like here: dark blue, dark grey or near-black flat rectangles with a fine regular grid of cells,
+usually in one or more parallel rows on a flat roof, often slightly tilted so each row has a thin bright edge on one side.
+A small home system is about 25 x 50 pixels here; large ones are long row blocks.
+
+What is NOT a panel (do not mark): black or white water tanks (round or boxy), blue tarps, blue/grey painted roofs,
+corrugated metal sheet roofs, glass skylights or white translucent roofs, shadows, cars, AC units, solar water heaters
+(small tilted box with a round tank on top), dark wet or stained concrete, rooftop gardens.
+
+Rules:
+1. Scan the image in a 3 x 3 grid of regions, one by one, before answering.
+2. Outline ONLY the panel surface itself. Follow the panel edges tightly; do not include roof around the panels.
+   If panel rows are separated by a visible gap of roof, give each row block its own polygon.
+3. Polygons in pixel coordinates of THIS image, 4 to 12 points, in order around the outline.
+4. confidence: high = clearly PV; medium = probably PV; low = possible.
+5. Panels cut by the image edge: outline the visible part up to the edge.
+6. No panels -> empty list.
+Do not run commands or create files. Answer only in the JSON schema; notes = one line on what you marked and anything ambiguous.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[584,551],[828,437],[849,472],[607,587]],"confidence":"high"},{"polygon":[[610,598],[851,481],[873,518],[634,637]],"confidence":"high"},{"polygon":[[637,648],[876,529],[898,566],[659,685]],"confidence":"high"},{"polygon":[[663,697],[901,577],[923,615],[685,734]],"confidence":"high"},{"polygon":[[689,746],[926,626],[949,665],[712,784]],"confidence":"high"},{"polygon":[[716,796],[951,677],[976,715],[739,834]],"confidence":"high"},{"polygon":[[743,846],[978,727],[1003,764],[766,882]],"confidence":"high"},{"polygon":[[770,894],[1006,775],[1024,803],[1024,824],[794,932]],"confidence":"high"},{"polygon":[[799,944],[1024,834],[1024,874],[823,983]],"confidence":"medium"},{"polygon":[[160,752],[184,740],[234,865],[208,882]],"confidence":"medium"},{"polygon":[[248,712],[274,699],[323,789],[296,805]],"confidence":"medium"},{"polygon":[[334,670],[361,656],[402,739],[374,754]],"confidence":"medium"}],"notes":"Marked the gridded rows on the large right roof and three possible PV strips on the lower-left roof; the lower edge of the right array is less clear."}
+hook: Stop
+hook: Stop Failed
+tokens used
+6,060
+{"panels":[{"polygon":[[584,551],[828,437],[849,472],[607,587]],"confidence":"high"},{"polygon":[[610,598],[851,481],[873,518],[634,637]],"confidence":"high"},{"polygon":[[637,648],[876,529],[898,566],[659,685]],"confidence":"high"},{"polygon":[[663,697],[901,577],[923,615],[685,734]],"confidence":"high"},{"polygon":[[689,746],[926,626],[949,665],[712,784]],"confidence":"high"},{"polygon":[[716,796],[951,677],[976,715],[739,834]],"confidence":"high"},{"polygon":[[743,846],[978,727],[1003,764],[766,882]],"confidence":"high"},{"polygon":[[770,894],[1006,775],[1024,803],[1024,824],[794,932]],"confidence":"high"},{"polygon":[[799,944],[1024,834],[1024,874],[823,983]],"confidence":"medium"},{"polygon":[[160,752],[184,740],[234,865],[208,882]],"confidence":"medium"},{"polygon":[[248,712],[274,699],[323,789],[296,805]],"confidence":"medium"},{"polygon":[[334,670],[361,656],[402,739],[374,754]],"confidence":"medium"}],"notes":"Marked the gridded rows on the large right roof and three possible PV strips on the lower-left roof; the lower edge of the right array is less clear."}

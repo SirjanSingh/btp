@@ -1,0 +1,43 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check\v3
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a21143-55c8-7890-8e04-37abff14dacd
+--------
+user
+You are making pixel-accurate ground truth for a solar-panel segmentation test. Precision of the outline matters.
+The attached image is ONE QUARTER of an aerial photo of Jaipur, India, enlarged 4x: 1024 x 1024 pixels, about 0.067 m per pixel,
+covering 68 m x 68 m. Coordinates: x 0 (left) to 1024 (right), y 0 (top) to 1024 (bottom).
+
+What PV panels look like here: dark blue, dark grey or near-black flat rectangles with a fine regular grid of cells,
+usually in one or more parallel rows on a flat roof, often slightly tilted so each row has a thin bright edge on one side.
+A small home system is about 25 x 50 pixels here; large ones are long row blocks.
+
+What is NOT a panel (do not mark): black or white water tanks (round or boxy), blue tarps, blue/grey painted roofs,
+corrugated metal sheet roofs, glass skylights or white translucent roofs, shadows, cars, AC units, solar water heaters
+(small tilted box with a round tank on top), dark wet or stained concrete, rooftop gardens.
+
+Rules:
+1. Scan the image in a 3 x 3 grid of regions, one by one, before answering.
+2. Outline ONLY the panel surface itself. Follow the panel edges tightly; do not include roof around the panels.
+   If panel rows are separated by a visible gap of roof, give each row block its own polygon.
+3. Polygons in pixel coordinates of THIS image, 4 to 12 points, in order around the outline.
+4. confidence: high = clearly PV; medium = probably PV; low = possible.
+5. Panels cut by the image edge: outline the visible part up to the edge.
+6. No panels -> empty list.
+Do not run commands or create files. Answer only in the JSON schema; notes = one line on what you marked and anything ambiguous.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[620,565],[677,547],[706,645],[648,665]],"confidence":"medium"},{"polygon":[[0,884],[113,847],[145,932],[22,976],[0,919]],"confidence":"medium"},{"polygon":[[30,979],[148,937],[180,1018],[163,1024],[53,1024]],"confidence":"medium"},{"polygon":[[895,802],[977,771],[992,798],[906,831]],"confidence":"high"},{"polygon":[[908,838],[990,807],[1005,835],[920,866]],"confidence":"high"},{"polygon":[[922,873],[1004,843],[1019,871],[934,902]],"confidence":"high"},{"polygon":[[936,908],[1018,878],[1024,903],[948,935]],"confidence":"medium"}],"notes":"Marked gridded rooftop panel surfaces at lower left, center, and lower right; the center array and panels clipped by the bottom edge are less certain."}
+hook: Stop
+hook: Stop Failed
+tokens used
+4,951
+{"panels":[{"polygon":[[620,565],[677,547],[706,645],[648,665]],"confidence":"medium"},{"polygon":[[0,884],[113,847],[145,932],[22,976],[0,919]],"confidence":"medium"},{"polygon":[[30,979],[148,937],[180,1018],[163,1024],[53,1024]],"confidence":"medium"},{"polygon":[[895,802],[977,771],[992,798],[906,831]],"confidence":"high"},{"polygon":[[908,838],[990,807],[1005,835],[920,866]],"confidence":"high"},{"polygon":[[922,873],[1004,843],[1019,871],[934,902]],"confidence":"high"},{"polygon":[[936,908],[1018,878],[1024,903],[948,935]],"confidence":"medium"}],"notes":"Marked gridded rooftop panel surfaces at lower left, center, and lower right; the center array and panels clipped by the bottom edge are less certain."}

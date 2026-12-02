@@ -1,0 +1,31 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check\v3
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2113b-6dea-7f22-89ab-a46a43e2b759
+--------
+user
+This is the SAME 1024 x 1024 aerial quarter of Jaipur (0.067 m/px) you annotated before, with your solar-panel polygons drawn on it
+(cyan = high/medium confidence, magenta = low). Your previous polygons, in pixel coordinates, are:
+[{"polygon": [[416, 0], [485, 0], [465, 125], [462, 251], [384, 245]], "confidence": "high"}, {"polygon": [[495, 0], [562, 2], [542, 135], [538, 260], [469, 252], [479, 126]], "confidence": "high"}, {"polygon": [[572, 5], [639, 13], [621, 140], [600, 260], [548, 258], [558, 139]], "confidence": "high"}, {"polygon": [[650, 0], [705, 0], [681, 139], [630, 133]], "confidence": "high"}, {"polygon": [[714, 0], [771, 0], [750, 137], [689, 138]], "confidence": "high"}, {"polygon": [[724, 145], [755, 147], [744, 245], [714, 237]], "confidence": "medium"}]
+
+Check them against the image and return the CORRECTED full list:
+- Delete any polygon that is not actually a PV panel (tank, tarp, painted or metal roof, skylight, shadow, water heater, plain roof).
+- Tighten any polygon that includes roof around the panels so it follows the panel edges; split row blocks separated by a roof gap.
+- Add any PV panels you missed (look especially for small dark grid rectangles on house roofs).
+Same rules and coordinate system as before. Do not run commands or create files. Answer only in the JSON schema.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[416,0],[485,0],[466,120],[400,120]],"confidence":"high"},{"polygon":[[398,131],[464,131],[462,250],[385,245]],"confidence":"high"},{"polygon":[[495,0],[562,2],[543,125],[479,124]],"confidence":"high"},{"polygon":[[478,135],[541,135],[538,259],[470,252]],"confidence":"high"},{"polygon":[[573,6],[638,13],[621,135],[559,133]],"confidence":"high"},{"polygon":[[557,145],[619,145],[600,259],[549,258]],"confidence":"high"},{"polygon":[[650,0],[704,0],[681,138],[631,133]],"confidence":"high"},{"polygon":[[714,0],[770,0],[750,137],[690,137]],"confidence":"high"}],"notes":"Split the three long arrays at the visible roof gaps. Removed the small plain-roof polygon at the right; no additional roof features are clearly identifiable as PV panels."}
+hook: Stop
+hook: Stop Failed
+tokens used
+5,358
+{"panels":[{"polygon":[[416,0],[485,0],[466,120],[400,120]],"confidence":"high"},{"polygon":[[398,131],[464,131],[462,250],[385,245]],"confidence":"high"},{"polygon":[[495,0],[562,2],[543,125],[479,124]],"confidence":"high"},{"polygon":[[478,135],[541,135],[538,259],[470,252]],"confidence":"high"},{"polygon":[[573,6],[638,13],[621,135],[559,133]],"confidence":"high"},{"polygon":[[557,145],[619,145],[600,259],[549,258]],"confidence":"high"},{"polygon":[[650,0],[704,0],[681,138],[631,133]],"confidence":"high"},{"polygon":[[714,0],[770,0],[750,137],[690,137]],"confidence":"high"}],"notes":"Split the three long arrays at the visible roof gaps. Removed the small plain-roof polygon at the right; no additional roof features are clearly identifiable as PV panels."}

@@ -1,0 +1,38 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2111d-28c3-75a3-85d9-526fa4ce20e4
+--------
+user
+You are annotating ground truth for a solar-panel segmentation test.
+The attached image is a 1024 x 1024 pixel aerial crop of Jaipur, India (upsampled 2x, about 0.13 m per pixel) (a 136 m x 136 m area).
+Pixel coordinates: x from 0 (left) to 1024 (right), y from 0 (top) to 1024 (bottom).
+
+Scan the whole image systematically, quadrant by quadrant, before answering.
+Task: outline EVERY rooftop or ground-mounted solar PV array you can see.
+- Solar panels look like dark blue / dark grey / black rectangles, often in parallel rows, with a faint grid of cells,
+  usually on flat roofs. A small home system can be only 6 x 12 pixels.
+- Do NOT mark: water tanks (round or boxy, black/white), blue tarps or blue-painted roofs, metal sheet roofs,
+  shadows, cars, glass skylights, AC units, or dark wet patches.
+- One polygon per contiguous array (rows touching each other can be one polygon). Follow the array outline tightly,
+  in pixel coordinates of THIS image, at least 4 points, clockwise.
+- confidence: high if certain it is PV, medium if likely, low if a guess.
+- If there are no panels, return an empty list.
+Do not run any commands and do not create files; just look at the image and answer in the JSON schema.
+In notes, say briefly where the panels are and anything ambiguous.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[0,293],[105,248],[163,344],[0,412]],"confidence":"high"},{"polygon":[[307,176],[449,189],[441,227],[301,211]],"confidence":"high"},{"polygon":[[326,254],[386,262],[379,299],[320,291]],"confidence":"medium"},{"polygon":[[763,91],[875,49],[894,87],[777,132]],"confidence":"high"},{"polygon":[[882,42],[927,27],[944,62],[896,80]],"confidence":"high"},{"polygon":[[853,199],[946,174],[958,209],[866,234]],"confidence":"high"},{"polygon":[[875,235],[960,211],[972,249],[889,270]],"confidence":"high"}],"notes":"Arrays are at the left edge, on two roofs near the top center, and in four groups on the circular roof at upper right. The small top-center array is less distinct."}
+hook: Stop
+hook: Stop Failed
+tokens used
+4,786
+{"panels":[{"polygon":[[0,293],[105,248],[163,344],[0,412]],"confidence":"high"},{"polygon":[[307,176],[449,189],[441,227],[301,211]],"confidence":"high"},{"polygon":[[326,254],[386,262],[379,299],[320,291]],"confidence":"medium"},{"polygon":[[763,91],[875,49],[894,87],[777,132]],"confidence":"high"},{"polygon":[[882,42],[927,27],[944,62],[896,80]],"confidence":"high"},{"polygon":[[853,199],[946,174],[958,209],[866,234]],"confidence":"high"},{"polygon":[[875,235],[960,211],[972,249],[889,270]],"confidence":"high"}],"notes":"Arrays are at the left edge, on two roofs near the top center, and in four groups on the circular roof at upper right. The small top-center array is less distinct."}

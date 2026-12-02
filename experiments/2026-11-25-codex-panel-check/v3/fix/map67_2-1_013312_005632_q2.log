@@ -1,0 +1,31 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check\v3
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a21140-8c54-7580-82ee-6cf743e457fa
+--------
+user
+This is the SAME 1024 x 1024 aerial quarter of Jaipur (0.067 m/px) you annotated before, with your solar-panel polygons drawn on it
+(cyan = high/medium confidence, magenta = low). Your previous polygons, in pixel coordinates, are:
+[{"polygon": [[228, 15], [370, 61], [355, 103], [211, 58]], "confidence": "high"}, {"polygon": [[210, 65], [353, 109], [337, 151], [195, 108]], "confidence": "high"}, {"polygon": [[0, 126], [157, 176], [143, 219], [0, 172]], "confidence": "high"}, {"polygon": [[0, 215], [138, 257], [114, 331], [0, 293]], "confidence": "medium"}, {"polygon": [[37, 334], [154, 375], [128, 448], [13, 408]], "confidence": "medium"}]
+
+Check them against the image and return the CORRECTED full list:
+- Delete any polygon that is not actually a PV panel (tank, tarp, painted or metal roof, skylight, shadow, water heater, plain roof).
+- Tighten any polygon that includes roof around the panels so it follows the panel edges; split row blocks separated by a roof gap.
+- Add any PV panels you missed (look especially for small dark grid rectangles on house roofs).
+Same rules and coordinate system as before. Do not run commands or create files. Answer only in the JSON schema.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[228,16],[369,62],[355,102],[212,58]],"confidence":"high"},{"polygon":[[210,66],[352,110],[337,150],[196,108]],"confidence":"high"},{"polygon":[[0,128],[155,177],[142,217],[0,171]],"confidence":"high"},{"polygon":[[0,217],[136,258],[114,329],[0,292]],"confidence":"medium"},{"polygon":[[38,336],[152,376],[127,447],[15,407]],"confidence":"medium"},{"polygon":[[216,143],[348,182],[332,220],[197,181]],"confidence":"low"}],"notes":"Added the small dark grid array below the two upper rows and tightened the existing outlines."}
+hook: Stop
+hook: Stop Failed
+tokens used
+4,810
+{"panels":[{"polygon":[[228,16],[369,62],[355,102],[212,58]],"confidence":"high"},{"polygon":[[210,66],[352,110],[337,150],[196,108]],"confidence":"high"},{"polygon":[[0,128],[155,177],[142,217],[0,171]],"confidence":"high"},{"polygon":[[0,217],[136,258],[114,329],[0,292]],"confidence":"medium"},{"polygon":[[38,336],[152,376],[127,447],[15,407]],"confidence":"medium"},{"polygon":[[216,143],[348,182],[332,220],[197,181]],"confidence":"low"}],"notes":"Added the small dark grid array below the two upper rows and tightened the existing outlines."}

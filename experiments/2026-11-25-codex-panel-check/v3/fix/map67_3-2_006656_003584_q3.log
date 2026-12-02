@@ -1,0 +1,31 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check\v3
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a21147-6923-7932-8408-0c8a84744ceb
+--------
+user
+This is the SAME 1024 x 1024 aerial quarter of Jaipur (0.067 m/px) you annotated before, with your solar-panel polygons drawn on it
+(cyan = high/medium confidence, magenta = low). Your previous polygons, in pixel coordinates, are:
+[{"polygon": [[410, 503], [647, 522], [640, 641], [394, 629]], "confidence": "medium"}, {"polygon": [[864, 792], [1024, 812], [1024, 1024], [837, 988]], "confidence": "high"}]
+
+Check them against the image and return the CORRECTED full list:
+- Delete any polygon that is not actually a PV panel (tank, tarp, painted or metal roof, skylight, shadow, water heater, plain roof).
+- Tighten any polygon that includes roof around the panels so it follows the panel edges; split row blocks separated by a roof gap.
+- Add any PV panels you missed (look especially for small dark grid rectangles on house roofs).
+Same rules and coordinate system as before. Do not run commands or create files. Answer only in the JSON schema.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[412,508],[644,525],[642,562],[406,547]],"confidence":"medium"},{"polygon":[[405,559],[642,575],[638,635],[399,626]],"confidence":"medium"},{"polygon":[[867,796],[1024,816],[1024,1020],[843,986]],"confidence":"high"},{"polygon":[[517,742],[551,746],[550,778],[515,775]],"confidence":"low"},{"polygon":[[515,790],[567,795],[562,844],[511,839]],"confidence":"low"}],"notes":""}
+hook: Stop
+hook: Stop Failed
+tokens used
+4,278
+{"panels":[{"polygon":[[412,508],[644,525],[642,562],[406,547]],"confidence":"medium"},{"polygon":[[405,559],[642,575],[638,635],[399,626]],"confidence":"medium"},{"polygon":[[867,796],[1024,816],[1024,1020],[843,986]],"confidence":"high"},{"polygon":[[517,742],[551,746],[550,778],[515,775]],"confidence":"low"},{"polygon":[[515,790],[567,795],[562,844],[511,839]],"confidence":"low"}],"notes":""}

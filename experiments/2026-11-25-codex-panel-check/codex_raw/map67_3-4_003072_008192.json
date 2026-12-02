@@ -1,0 +1,29 @@
+{
+  "panels": [
+    {
+      "polygon": [[858, 174], [925, 188], [919, 217], [851, 204]],
+      "confidence": "high"
+    },
+    {
+      "polygon": [[848, 219], [916, 233], [909, 263], [840, 249]],
+      "confidence": "high"
+    },
+    {
+      "polygon": [[837, 266], [906, 280], [899, 310], [829, 296]],
+      "confidence": "high"
+    },
+    {
+      "polygon": [[826, 311], [896, 325], [888, 354], [819, 340]],
+      "confidence": "high"
+    },
+    {
+      "polygon": [[748, 481], [949, 516], [934, 555], [731, 519]],
+      "confidence": "high"
+    },
+    {
+      "polygon": [[0, 510], [36, 523], [24, 585], [0, 579]],
+      "confidence": "medium"
+    }
+  ],
+  "notes": "Four separate rows are on the upper-right roof, a larger array is on the center-right roof, and a partially cropped array is at the left edge. The left-edge outline is less certain because the array continues beyond the image."
+}

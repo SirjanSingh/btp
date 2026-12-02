@@ -1,0 +1,31 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check\v3
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a21144-26af-7510-b1ca-eacef64c3281
+--------
+user
+This is the SAME 1024 x 1024 aerial quarter of Jaipur (0.067 m/px) you annotated before, with your solar-panel polygons drawn on it
+(cyan = high/medium confidence, magenta = low). Your previous polygons, in pixel coordinates, are:
+[{"polygon": [[620, 565], [677, 547], [706, 645], [648, 665]], "confidence": "medium"}, {"polygon": [[0, 884], [113, 847], [145, 932], [22, 976], [0, 919]], "confidence": "medium"}, {"polygon": [[30, 979], [148, 937], [180, 1018], [163, 1024], [53, 1024]], "confidence": "medium"}, {"polygon": [[895, 802], [977, 771], [992, 798], [906, 831]], "confidence": "high"}, {"polygon": [[908, 838], [990, 807], [1005, 835], [920, 866]], "confidence": "high"}, {"polygon": [[922, 873], [1004, 843], [1019, 871], [934, 902]], "confidence": "high"}, {"polygon": [[936, 908], [1018, 878], [1024, 903], [948, 935]], "confidence": "medium"}]
+
+Check them against the image and return the CORRECTED full list:
+- Delete any polygon that is not actually a PV panel (tank, tarp, painted or metal roof, skylight, shadow, water heater, plain roof).
+- Tighten any polygon that includes roof around the panels so it follows the panel edges; split row blocks separated by a roof gap.
+- Add any PV panels you missed (look especially for small dark grid rectangles on house roofs).
+Same rules and coordinate system as before. Do not run commands or create files. Answer only in the JSON schema.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[625,568],[676,552],[701,642],[652,659]],"confidence":"medium"},{"polygon":[[5,884],[112,850],[142,931],[23,972],[0,916]],"confidence":"medium"},{"polygon":[[34,979],[147,940],[177,1017],[160,1024],[54,1024]],"confidence":"medium"},{"polygon":[[899,802],[976,774],[989,797],[909,827]],"confidence":"high"},{"polygon":[[911,838],[989,810],[1002,834],[922,863]],"confidence":"high"},{"polygon":[[925,873],[1003,846],[1016,870],[937,899]],"confidence":"high"},{"polygon":[[939,908],[1017,881],[1024,903],[950,931]],"confidence":"medium"}],"notes":""}
+hook: Stop
+hook: Stop Failed
+tokens used
+5,039
+{"panels":[{"polygon":[[625,568],[676,552],[701,642],[652,659]],"confidence":"medium"},{"polygon":[[5,884],[112,850],[142,931],[23,972],[0,916]],"confidence":"medium"},{"polygon":[[34,979],[147,940],[177,1017],[160,1024],[54,1024]],"confidence":"medium"},{"polygon":[[899,802],[976,774],[989,797],[909,827]],"confidence":"high"},{"polygon":[[911,838],[989,810],[1002,834],[922,863]],"confidence":"high"},{"polygon":[[925,873],[1003,846],[1016,870],[937,899]],"confidence":"high"},{"polygon":[[939,908],[1017,881],[1024,903],[950,931]],"confidence":"medium"}],"notes":""}

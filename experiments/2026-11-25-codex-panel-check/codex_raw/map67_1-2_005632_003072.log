@@ -1,0 +1,38 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2111b-afad-7242-9cbc-783c2ba291c0
+--------
+user
+You are annotating ground truth for a solar-panel segmentation test.
+The attached image is a 1024 x 1024 pixel aerial crop of Jaipur, India (upsampled 2x, about 0.13 m per pixel) (a 136 m x 136 m area).
+Pixel coordinates: x from 0 (left) to 1024 (right), y from 0 (top) to 1024 (bottom).
+
+Scan the whole image systematically, quadrant by quadrant, before answering.
+Task: outline EVERY rooftop or ground-mounted solar PV array you can see.
+- Solar panels look like dark blue / dark grey / black rectangles, often in parallel rows, with a faint grid of cells,
+  usually on flat roofs. A small home system can be only 6 x 12 pixels.
+- Do NOT mark: water tanks (round or boxy, black/white), blue tarps or blue-painted roofs, metal sheet roofs,
+  shadows, cars, glass skylights, AC units, or dark wet patches.
+- One polygon per contiguous array (rows touching each other can be one polygon). Follow the array outline tightly,
+  in pixel coordinates of THIS image, at least 4 points, clockwise.
+- confidence: high if certain it is PV, medium if likely, low if a guess.
+- If there are no panels, return an empty list.
+Do not run any commands and do not create files; just look at the image and answer in the JSON schema.
+In notes, say briefly where the panels are and anything ambiguous.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[203,0],[379,0],[369,96],[352,130],[191,132]],"confidence":"high"},{"polygon":[[791,142],[872,143],[873,194],[790,193]],"confidence":"medium"},{"polygon":[[768,713],[808,715],[809,774],[765,771]],"confidence":"medium"},{"polygon":[[295,996],[381,1007],[378,1024],[289,1024]],"confidence":"high"}],"notes":"Arrays appear on the large roof at the top left and the roof cut off by the bottom edge. The pale gridded sections at the top right and lower right are likely PV, though their appearance is less certain."}
+hook: Stop
+hook: Stop Failed
+tokens used
+21,525
+{"panels":[{"polygon":[[203,0],[379,0],[369,96],[352,130],[191,132]],"confidence":"high"},{"polygon":[[791,142],[872,143],[873,194],[790,193]],"confidence":"medium"},{"polygon":[[768,713],[808,715],[809,774],[765,771]],"confidence":"medium"},{"polygon":[[295,996],[381,1007],[378,1024],[289,1024]],"confidence":"high"}],"notes":"Arrays appear on the large roof at the top left and the roof cut off by the bottom edge. The pale gridded sections at the top right and lower right are likely PV, though their appearance is less certain."}

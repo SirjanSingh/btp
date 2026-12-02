@@ -1,0 +1,1 @@
+{"panels":[{"polygon":[[567,346],[741,372],[743,427],[732,516],[541,503]],"confidence":"high"},{"polygon":[[514,655],[651,679],[645,816],[491,801]],"confidence":"high"},{"polygon":[[231,700],[317,713],[306,785],[219,770]],"confidence":"medium"}],"notes":"Tightened the three visible PV arrays to their panel edges. No additional PV panels are sufficiently clear."}

@@ -1,0 +1,31 @@
+OpenAI Codex v0.155.1
+--------
+workdir: D:\projs\btp\experiments\2026-11-25-codex-panel-check\v3
+model: gpt-6-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a21142-512f-7d12-93f7-2f5c4d1d4e87
+--------
+user
+This is the SAME 1024 x 1024 aerial quarter of Jaipur (0.067 m/px) you annotated before, with your solar-panel polygons drawn on it
+(cyan = high/medium confidence, magenta = low). Your previous polygons, in pixel coordinates, are:
+[] (none)
+
+Check them against the image and return the CORRECTED full list:
+- Delete any polygon that is not actually a PV panel (tank, tarp, painted or metal roof, skylight, shadow, water heater, plain roof).
+- Tighten any polygon that includes roof around the panels so it follows the panel edges; split row blocks separated by a roof gap.
+- Add any PV panels you missed (look especially for small dark grid rectangles on house roofs).
+Same rules and coordinate system as before. Do not run commands or create files. Answer only in the JSON schema.
+
+hook: UserPromptSubmit
+hook: UserPromptSubmit Failed
+codex
+{"panels":[{"polygon":[[596,577],[657,556],[700,650],[636,677]],"confidence":"medium"},{"polygon":[[930,393],[1018,361],[1024,517],[973,536]],"confidence":"medium"},{"polygon":[[918,908],[985,884],[1024,1009],[1024,1024],[964,1024]],"confidence":"medium"}],"notes":"Three visible rooftop grid arrays; boundaries near the image edges are partly clipped."}
+hook: Stop
+hook: Stop Failed
+tokens used
+4,473
+{"panels":[{"polygon":[[596,577],[657,556],[700,650],[636,677]],"confidence":"medium"},{"polygon":[[930,393],[1018,361],[1024,517],[973,536]],"confidence":"medium"},{"polygon":[[918,908],[985,884],[1024,1009],[1024,1024],[964,1024]],"confidence":"medium"}],"notes":"Three visible rooftop grid arrays; boundaries near the image edges are partly clipped."}
