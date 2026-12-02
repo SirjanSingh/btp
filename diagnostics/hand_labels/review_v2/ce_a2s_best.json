@@ -1,0 +1,44 @@
+{
+ "meta": {
+  "config": "/home/23ucs715/crossearth_work/CrossEarth/configs/jaipur_building_512.py",
+  "checkpoint": "/home/23ucs715/crossearth_work/CrossEarth/checkpoints/WHU-Building-A2S.pth",
+  "roof_class_ids": [
+   0
+  ],
+  "classes": [
+   "Building",
+   "Background"
+  ],
+  "logit_mode": "softmax",
+  "n_crops": 166,
+  "n_calib": 85,
+  "n_test": 81,
+  "note": "zero-shot, no Jaipur data used; thr from calib, IoU on test"
+ },
+ "results": {
+  "ce_a2s_best": {
+   "thr": 0.35,
+   "calib_iou": 0.6412700521293321,
+   "test_iou": 0.654721539038786,
+   "test_area_ratio": 1.070829968362972,
+   "test_iou_boot95": [
+    0.6224947817339395,
+    0.6841420298349971
+   ],
+   "iou_at_0_5_all": 0.6075459158762951,
+   "oracle_best_thr_all": 0.3
+  },
+  "ce_a2s_best+tta": {
+   "thr": 0.5,
+   "calib_iou": 0.6959876350914188,
+   "test_iou": 0.6892346734755163,
+   "test_area_ratio": 0.9562042125284649,
+   "test_iou_boot95": [
+    0.66123509486675,
+    0.7145229459144082
+   ],
+   "iou_at_0_5_all": 0.6925666334031709,
+   "oracle_best_thr_all": 0.45
+  }
+ }
+}

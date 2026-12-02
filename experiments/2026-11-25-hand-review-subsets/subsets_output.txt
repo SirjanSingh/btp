@@ -1,0 +1,34 @@
+{'ALL152': 152, 'BEST (keep)': 136, 'USABLE (keep+maybe)': 146} dropped: {'maybe': 10, 'remove': 6}
+  ALL152: calib 76  test 76
+  BEST (keep): calib 70  test 66
+  USABLE (keep+maybe): calib 73  test 73
+
+model                                        subset               thr  calibIoU TESTiou  [95% CI]        @thr152  area c/t
+CE self-trained, plain                       ALL152               0.50 0.674    0.711  [0.687,0.739]  0.711   1.20/1.05
+CE self-trained, plain                       BEST (keep)          0.50 0.709    0.727  [0.699,0.751]  0.727   1.13/1.03
+CE self-trained, plain                       USABLE (keep+maybe)  0.50 0.698    0.718  [0.689,0.746]  0.718   1.15/1.04
+                                             dropped-crop IoU @thr152: {'maybe': 0.6186751950729028, 'remove': 0.4382319692837073}
+CE self-trained + TTA8                       ALL152               0.50 0.680    0.717  [0.691,0.746]  0.717   1.22/1.07
+CE self-trained + TTA8                       BEST (keep)          0.50 0.715    0.733  [0.703,0.758]  0.733   1.15/1.04
+CE self-trained + TTA8                       USABLE (keep+maybe)  0.50 0.706    0.724  [0.693,0.751]  0.724   1.17/1.06
+                                             dropped-crop IoU @thr152: {'maybe': 0.6308096542311027, 'remove': 0.4383885996013041}
+ResNet student (a2s soft) + TTA8, seed0      ALL152               0.55 0.674    0.708  [0.681,0.734]  0.708   1.17/1.02
+ResNet student (a2s soft) + TTA8, seed0      BEST (keep)          0.55 0.706    0.721  [0.688,0.749]  0.721   1.11/1.00
+ResNet student (a2s soft) + TTA8, seed0      USABLE (keep+maybe)  0.55 0.697    0.713  [0.688,0.740]  0.713   1.13/1.01
+                                             dropped-crop IoU @thr152: {'maybe': 0.6257353353652836, 'remove': 0.4529334289435558}
+ResNet student (a2s soft) + TTA8, seed1      ALL152               0.60 0.674    0.697  [0.671,0.721]  0.697   1.11/0.97
+ResNet student (a2s soft) + TTA8, seed1      BEST (keep)          0.55 0.707    0.724  [0.696,0.752]  0.709   1.12/1.01
+ResNet student (a2s soft) + TTA8, seed1      USABLE (keep+maybe)  0.55 0.697    0.716  [0.685,0.744]  0.702   1.14/1.02
+                                             dropped-crop IoU @thr152: {'maybe': 0.621742140256695, 'remove': 0.45660758450757266}
+ResNet student (a2s soft) + TTA8, seed2      ALL152               0.60 0.673    0.700  [0.677,0.724]  0.700   1.13/0.98
+ResNet student (a2s soft) + TTA8, seed2      BEST (keep)          0.55 0.706    0.725  [0.696,0.759]  0.713   1.13/1.02
+ResNet student (a2s soft) + TTA8, seed2      USABLE (keep+maybe)  0.55 0.697    0.717  [0.690,0.745]  0.705   1.15/1.03
+                                             dropped-crop IoU @thr152: {'maybe': 0.6205031921754495, 'remove': 0.45514514659474203}
+r34_c0_shift (OB labels), plain              ALL152               0.40 0.660    0.697  [0.661,0.725]  0.697   1.21/1.07
+r34_c0_shift (OB labels), plain              BEST (keep)          0.35 0.692    0.711  [0.679,0.746]  0.708   1.17/1.06
+r34_c0_shift (OB labels), plain              USABLE (keep+maybe)  0.40 0.689    0.703  [0.672,0.731]  0.703   1.15/1.06
+                                             dropped-crop IoU @thr152: {'maybe': 0.6570696191864396, 'remove': 0.4228994472896912}
+r34_c0_shift (OB labels) + TTA8              ALL152               0.40 0.670    0.706  [0.672,0.738]  0.706   1.22/1.08
+r34_c0_shift (OB labels) + TTA8              BEST (keep)          0.40 0.702    0.719  [0.685,0.750]  0.719   1.15/1.04
+r34_c0_shift (OB labels) + TTA8              USABLE (keep+maybe)  0.40 0.699    0.713  [0.680,0.741]  0.713   1.16/1.06
+                                             dropped-crop IoU @thr152: {'maybe': 0.6672721444598781, 'remove': 0.4257454997368638}
