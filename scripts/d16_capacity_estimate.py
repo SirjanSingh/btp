@@ -110,7 +110,11 @@ def main(a):
         eff_ratio = a.erosion_area_ratio
     roof_m2 = pred_m2 / eff_ratio
     usable_m2 = roof_m2 * a.k_usable
-    kwp = usable_m2 * a.eta * 1.0                        # 1 kW/m^2 at STC
+    # Capacity from shadow-free usable roof area at the MNRE rule of thumb of
+    # ~10 m2 per kWp (PIB: 10-12). This INCLUDES row spacing and walkways. The
+    # earlier line `usable_m2 * eta` assumed modules cover 100% of the usable
+    # area (200 Wp/m2, 5 m2/kWp), about 2x too dense.
+    kwp = usable_m2 / a.m2_per_kwp
     kwh = kwp * a.pvout * a.rooftop_derate               # correction 2 (D15)
 
     # Product chain -> relative variances add.
@@ -118,7 +122,7 @@ def main(a):
         ("segmentation area", 1.0156, 0.0219, "MEASURED n=3 seeds (D14)"),
         ("erosion un-do", eff_ratio, 0.010, "SELF-CHECKED — 1.0 when output is already un-eroded"),
         ("k_usable", a.k_usable, 0.075, "ASSUMED — 68% of variance (D14/D15)"),
-        ("eta", a.eta, 0.010, "PLANNED — mono-PERC"),
+        ("m2 per kWp", a.m2_per_kwp, 1.0, "MNRE FAQ / PIB: 10-12 m2 shadow-free per kWp (2026-11-24)"),
         ("PVOUT", a.pvout, 50.0, "Global Solar Atlas v2.2.68, 1627-1641 over Jaipur (2026-11-20)"),
         ("rooftop derate", a.rooftop_derate, 0.030, "ASSUMED (D15)"),
     ]
@@ -177,7 +181,10 @@ if __name__ == "__main__":
     p.add_argument("--erosion_area_ratio", type=float, default=1.0,
                    help="eroded label area / un-eroded label area (0.20172/0.2306)")
     p.add_argument("--k_usable", type=float, default=0.60)
-    p.add_argument("--eta", type=float, default=0.20)
+    p.add_argument("--m2_per_kwp", type=float, default=10.0,
+                   help="shadow-free usable roof m2 per kWp, incl. spacing (MNRE 10, PIB 10-12)")
+    p.add_argument("--eta", type=float, default=0.20,
+                   help="module efficiency; only used to convert existing-panel area to kWp")
     p.add_argument("--pvout", type=float, default=1630.0)  # GSA, was an uncited 1750
     p.add_argument("--rooftop_derate", type=float, default=0.95)
     p.add_argument("--batch", type=int, default=16)
