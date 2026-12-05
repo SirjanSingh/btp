@@ -1,0 +1,55 @@
+\documentclass[border=4pt]{standalone}
+\input{btpstyle}
+% btpstyle's "major grid style={grid,...}" is read as the pgfplots key grid (both directions, dark lines);
+% restate it with the colour only. Each axis switches on just the grid it needs.
+\pgfplotsset{btp/.append style={grid=none, major grid style={draw=grid, line width=0.4pt}}}
+% Source of every number: report Table 4.7 (Section 4.8).
+% The report says this was measured on the Open Buildings model with TTA (0.706 IoU),
+% on the test half of the earlier 152-crop set. It has not been repeated on the student.
+% Cross-check: diagnostics/hand_labels/ensemble_budget.json, budget "r34_c0_shift+tta".
+\begin{document}
+\begin{tikzpicture}
+% (a) Table 4.7: IoU with a 0/1/2/3 px band around hand-drawn edges ignored. 3 px = about 80 cm.
+\begin{axis}[btp, name=a, scale only axis, width=6.1cm, height=5.2cm,
+  xmin=-0.55, xmax=3.55, ymin=0, ymax=0.9,
+  ytick={0,0.2,0.4,0.6,0.8}, ymajorgrids,
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=1, /pgf/number format/fixed zerofill},
+  xtick={0,1,2,3}, xticklabels={none,1 px,2 px,{3 px\\($\approx$80 cm)}},
+  xticklabel style={font=\small, align=center},
+  x tick style={draw=none},
+  ylabel={IoU on hand labels},
+  xlabel={Band ignored around hand-drawn edges},
+  xlabel style={at={(axis description cs:0.5,-0.21)}, anchor=north},
+  axis on top=false, clip=false]
+  \draw[fill=weak, draw=ink, line width=0.4pt] (axis cs:-0.33,0) rectangle (axis cs:0.33,0.706);
+  \foreach \x/\v in {1/0.736,2/0.759,3/0.776}{
+    \edef\temp{\noexpand\draw[fill=weak!40, draw=ink, line width=0.4pt]
+      (axis cs:\x-0.33,0) rectangle (axis cs:\x+0.33,\v);}
+    \temp}
+  \foreach \x/\v in {0/0.706,1/0.736,2/0.759,3/0.776}{
+    \edef\temp{\noexpand\node[anchor=south, font=\noexpand\footnotesize, inner sep=2pt] at (axis cs:\x,\v) {\v};}
+    \temp}
+\end{axis}
+% (b) Table 4.7: split of wrong pixels: 93 % edges / partly covered, 4 % missed, 3 % invented.
+\begin{axis}[btp, name=b, at={(a.south east)}, anchor=south west, xshift=2.0cm,
+  scale only axis, width=6.4cm, height=5.2cm,
+  xmin=0.45, xmax=3.55, ymin=0, ymax=108,
+  ytick={0,20,40,60,80,100}, ymajorgrids,
+  xtick={1,2,3},
+  xticklabels={{Edges and\\partly covered\\roofs},{Inside\\buildings\\missed entirely},{Inside\\buildings\\invented}},
+  xticklabel style={font=\footnotesize, align=center},
+  x tick style={draw=none},
+  ylabel={Share of wrong pixels (\%)},
+  clip=false]
+  \draw[fill=weak, draw=ink, line width=0.4pt] (axis cs:0.7,0) rectangle (axis cs:1.3,93);
+  \draw[fill=white, draw=ink, line width=0.4pt] (axis cs:1.7,0) rectangle (axis cs:2.3,4);
+  \draw[pattern=north east lines, pattern color=ink, draw=none] (axis cs:1.7,0) rectangle (axis cs:2.3,4);
+  \draw[fill=ink!70, draw=ink, line width=0.4pt] (axis cs:2.7,0) rectangle (axis cs:3.3,3);
+  \node[anchor=south, font=\footnotesize, inner sep=2pt] at (axis cs:1,93) {93\%};
+  \node[anchor=south, font=\footnotesize, inner sep=2pt] at (axis cs:2,4) {4\%};
+  \node[anchor=south, font=\footnotesize, inner sep=2pt] at (axis cs:3,3) {3\%};
+\end{axis}
+\node[font=\small, anchor=north] at ($(a.south)+(0,-1.8cm)$) {(a)};
+\node[font=\small, anchor=north] at ($(b.south)+(0,-1.8cm)$) {(b)};
+\end{tikzpicture}
+\end{document}

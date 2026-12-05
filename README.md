@@ -54,7 +54,8 @@ btp/
 │   ├── index.html                  # Full study report (the page shown in meetings)
 │   ├── sota_standouts.md           # Every number where we beat or come close to published work
 │   ├── lit_review.md               # Literature review with checked citations
-│   └── experiments_digest.md       # One line per experiment and what it found
+│   ├── experiments_digest.md       # One line per experiment and what it found
+│   └── figs/report_dec2026/        # LaTeX graphs and diagrams for the December 2026 report, plus the report itself
 │
 ├── prep_bdappv.py                  # Prepare BDAPPV solar panel dataset (resize, split)
 ├── Dockerfile                      # Docker image (PyTorch 2.1.2, CUDA 11.8)

@@ -1,0 +1,13 @@
+[
+ {"file": "fig_domain_gap", "section": "1.2", "after": "Table 1.1", "caption": "Domain gap between the AIRS source data and the Jaipur target data."},
+ {"file": "fig_pipeline", "section": "3.1", "after": "placeholder FIGURE 3.1", "caption": "Block diagram of the proposed pipeline, from the CrossEarth teacher to the energy estimate."},
+ {"file": "fig_adaptation_ob", "section": "4.3", "after": "Table 4.1", "caption": "Adaptation methods scored against Open Buildings footprints (1,701 crops, three held-out tiles)."},
+ {"file": "fig_hand_iou_models", "section": "4.3", "after": "Table 4.2", "caption": "Models scored against hand-drawn roofs at a fixed threshold of 0.5."},
+ {"file": "fig_epochs", "section": "4.6", "after": "paragraph that lists the six per-epoch IoU values", "caption": "Student test IoU after each training epoch, seed 0, on the earlier 152-crop set, with the 95% bootstrap interval."},
+ {"file": "fig_teacher_student", "section": "4.6", "after": "Table 4.5", "caption": "Teacher and student compared with the other routes on the 81 test crops."},
+ {"file": "fig_qualitative", "section": "4.6", "after": "placeholder FIGURE 4.1", "caption": "Qualitative results on four hand-labelled Jaipur crops: image, hand label and student prediction."},
+ {"file": "fig_error_edges", "section": "4.8", "after": "Table 4.7", "caption": "Where the remaining error lies: IoU with a band around hand-drawn edges ignored, and the split of wrong pixels. Measured on the U-Net trained on Open Buildings labels (with TTA, IoU 0.706) on the test half of the earlier 152-crop set, not on the student."},
+ {"file": "fig_solar", "section": "4.9", "after": "second paragraph", "caption": "Solar panel model: transfer across image providers, and false detections on Jaipur before and after adding negative images. In panel (a) each run is scored at its own best threshold (0.5, 0.5, 0.8 and 0.1). There are no Jaipur panel labels, so there is no Jaipur panel accuracy score."},
+ {"file": "fig_energy", "section": "4.10", "after": "Table 4.8", "caption": "Rooftop solar potential of the study area for different usable roof shares."},
+ {"file": "fig_error_budget", "section": "4.10", "after": "paragraph on the September error budget", "caption": "Share of variance in the September error budget of the first end-to-end energy estimate. This budget was drawn up before the change to 10 square metres of roof per kWp. Other terms are the rooftop derate and a correction for eroded training labels.", "optional": true}
+]

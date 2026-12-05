@@ -1,0 +1,29 @@
+\section{Conclusions}
+
+We started the semester expecting that a model with 0.90 IoU in Christchurch would need some tuning to work in Jaipur. It needed far more than that. The model found about a fifth of the roofs, and the standard tools for closing a domain gap either did nothing or made things worse.
+
+The main lesson, from what we tried, is that the choice of source model mattered more than the choice of adaptation method. Our self-training runs had little labelled source data, so we cannot say how far they would have gone with more of it. We spent weeks on thresholds, mixing strategies and loss adjustments for self-training from the AIRS model, and the best of those runs reached 0.328. Replacing the source with a foundation model gave 0.689 before any adaptation. One round of soft-label distillation into a small network then gave 0.708 $\pm$ 0.005, with no Jaipur label used for training.
+
+The second lesson concerns evaluation. Until we drew roofs by hand, every score was agreement with Open Buildings, and several of our earlier conclusions turned out to be wrong once real labels were available. The ranking of encoders reversed, a confidence filter on the footprints that we had kept turned out to hurt, and a change that improved real accuracy lowered the proxy score. The hand-labelled test set is small, but it is the most useful thing we built this semester.
+
+The third is that segmentation is no longer the weakest part of the energy estimate. With roof area known to within roughly 10\%, the result depends mostly on how much of each roof can carry panels, a quantity we had to assume. The estimate for the study area is 2.1 to 2.4 GWp (3.3 to 3.7 TWh per year) at a usable share of 0.50, and 2.6 to 2.9 GWp (4.0 to 4.5 TWh per year) at 0.60.
+
+The limitations are stated in Section 4.11. The most important are that the work covers a single city and that the imagery licence is unresolved.
+
+\section{Future Work}
+
+\subsection{Measuring the Usable Roof Share}
+
+The usable share dominates the uncertainty and is the one input we never measured. We plan to label obstacles on a sample of roofs using higher-resolution imagery or a site visit, starting with the LNMIIT campus, where the estate office can also provide installed capacity and metered generation for comparison.
+
+\subsection{A Second City and Repeat Runs}
+
+The claim that the method needs no target labels should be tested on a city we have not looked at. The same teacher and student recipe would be applied unchanged to another Indian city, with a small hand-labelled set for scoring. The self-trained CrossEarth variant also needs more seeds before its 0.717 can be compared fairly with the student.
+
+\subsection{Licensed Imagery and Release}
+
+We intend to repeat the final runs on imagery with a clear licence, for example from NRSC or a commercial provider with research terms. This would allow the hand-labelled test set to be released, and a second annotator pass on a subset would give a measure of annotator agreement.
+
+\subsection{Panel Labels for Jaipur}
+
+The panel model has only been checked by eye on Jaipur. A few hundred labelled panel crops would give it an accuracy figure and turn the existing-solar estimate from a lower bound into a measurement.

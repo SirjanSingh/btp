@@ -1,0 +1,153 @@
+\section{Overview}
+
+The system has a teacher and a student (Figure~\ref{fig:fig_pipeline}). The teacher is CrossEarth with its released WHU-Building weights. It is run once over unlabelled Jaipur tiles and its roof probability for every pixel is saved. The student is the U-Net with a ResNet-34 encoder from last semester, starting from its AIRS weights, and it is trained to reproduce the teacher's probabilities. After training, only the student is needed. It produces the roof map of the city, the panel model removes roofs that already carry solar, and the remaining area is converted to capacity and energy.
+
+No hand label and no Open Buildings footprint is used to train either network. Half of our hand-labelled crops are used to choose one number, the decision threshold, and the other half is used only for scoring.
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{Figures/fig_pipeline.pdf}{\fitfigure[0.82]{Figures/fig_pipeline.pdf}}{\missingfigure{fig\_\allowbreak{}pipeline}}
+\caption{Block diagram of the proposed pipeline, from the CrossEarth teacher to the energy estimate.}
+\label{fig:fig_pipeline}
+\end{figure}
+
+\section{Study Area and Data}
+
+\subsection{Jaipur Imagery}
+
+The target imagery is a set of 16 GeoTIFF tiles covering about 175 km\textsuperscript{2} of Jaipur. The files are stored in Web Mercator, so the pixel size in the file has to be multiplied by the cosine of the latitude to get the size on the ground. After this correction the resolution is 26.6 cm/px, and not the 10 cm we had first assumed. The tiles were cut into 9,072 crops of 512 $\times$ 512 pixels, which together cover 168 km\textsuperscript{2}.
+
+\subsection{Hand-Labelled Test Set}
+
+Before this semester every Jaipur score we had was agreement with Open Buildings. To measure accuracy on real roofs, the three of us drew roof outlines by hand on 187 crops of 512 $\times$ 512 pixels, sampled from all 16 tiles and across five building-density levels. Each labelled crop was then reviewed for label quality, and the 166 crops marked best form the evaluation set used in this report.
+
+The set is split by tile into a calibration half of 85 crops and a test half of 81 crops, so no tile contributes to both. The calibration half is used to choose thresholds. The test half is used only to report results. All headline numbers in Chapter 4 are test-half numbers.
+
+\subsection{Unlabelled Training Tiles}
+
+The hand-labelled crops were removed from the 9,072 crops by name, leaving 8,920 crops with no labels attached. These are the training images for the student.
+
+\section{Teacher: CrossEarth}
+
+CrossEarth [21] has three parts. The backbone is DINOv2-L [18] and stays frozen. Reins adapters [19] sit between the backbone layers and hold the trainable parameters that adjust the features. A Mask2Former head [20] turns the features into masks. We use the WHU-Building-A2S checkpoint released by the authors, with the config changed from five classes to two. The class order inside the checkpoint is building first and background second. Our first run read the wrong class and scored the inverted map, a mistake we caught because the predicted area was 3.6 times the true area.
+
+The teacher is run with 8-way test-time augmentation (TTA): the four rotations of a crop and their mirror images are each predicted, mapped back and averaged. The averaged roof probability of each of the 8,920 crops is saved as an 8-bit image.
+
+One property of these outputs caused trouble. The probability is a softmax over Mask2Former scores that already lie between 0 and 1, so it is squeezed into the range 0.27 to 0.73, with background sitting near 0.27. Any rule that expects confident pixels near 0 or 1 will fail on such maps. Training the student directly on the soft values avoids the need to pick a pseudo-label cut-off at all.
+
+\section{Student: U-Net with a ResNet-34 Encoder}
+
+\subsection{Architecture and Initialisation}
+
+The student has the same architecture as last semester: a U-Net [1] with a ResNet-34 encoder [2], three input channels and one output channel. Its weights are initialised from our AIRS checkpoint, so the knowledge of the source domain enters through the starting point and the Jaipur data then adapts it.
+
+\subsection{Loss on Soft Targets}
+
+Let Z be the student's logits for a crop, $\sigma$ the sigmoid, and T the teacher's probability map with values between 0 and 1. The loss is the average of a soft cross-entropy and a soft Dice term:
+
+\begin{equation}
+L(Z, T) = 0.5 \cdot L_{\mathrm{BCE}}(Z, T) + 0.5 \cdot L_{\mathrm{Dice}}(Z, T)
+\label{eq:3.1}
+\end{equation}
+
+\begin{equation}
+L_{\mathrm{BCE}} = -\,\frac{1}{HW} \cdot \sum \Bigl[\, T_{ij} \cdot \log \sigma(Z_{ij}) + (1 - T_{ij}) \cdot \log\bigl(1 - \sigma(Z_{ij})\bigr) \Bigr]
+\label{eq:3.2}
+\end{equation}
+
+\begin{equation}
+L_{\mathrm{Dice}} = 1 - \frac{2 \cdot \sum \sigma(Z_{ij}) \cdot T_{ij} + 1}{\sum \sigma(Z_{ij}) + \sum T_{ij} + 1}
+\label{eq:3.3}
+\end{equation}
+
+These are the same two terms as last semester, with one change: the target is the teacher's probability and not a 0 or 1 label. A pixel on which the teacher is unsure pulls the student only weakly in either direction.
+
+\subsection{Training Settings}
+
+The student is trained for 6 epochs with AdamW [24] (learning rate $10^{-4}$, weight decay $10^{-4}$), a one-cycle learning-rate schedule with a 10\% warm-up, batch size 16 and mixed precision. Augmentations are horizontal and vertical flips, 90\textdegree{} rotations, brightness and contrast changes, and a small hue and saturation shift. The same geometric transform is applied to the image and to the teacher map.
+
+We report the checkpoint from the last epoch, a rule we fixed before training. Picking the epoch with the best hand-label score would have meant using the test set for model selection.
+
+\section{Inference}
+
+The student outputs a probability per pixel. A threshold $\tau$ turns it into a mask:
+
+\begin{equation}
+M_{ij} = 1 \ \text{if}\ \sigma(Z_{ij}) \geq \tau, \ \text{else}\ 0
+\label{eq:3.4}
+\end{equation}
+
+The value of $\tau$ is chosen as the one with the highest IoU on the calibration half, from a sweep between 0.05 and 0.95. For the student this gives $\tau$ = 0.55 for one of the three seeds with TTA and 0.60 for the other two. The same 8-way TTA can be applied to the student, and we report results with and without it.
+
+\section{Evaluation Protocol}
+
+The main metric is pixel IoU, pooled over all crops of the test half:
+
+\begin{equation}
+\mathrm{IoU} = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP} + \mathrm{FN}}
+\label{eq:3.5}
+\end{equation}
+
+We also report the area ratio, the predicted roof area divided by the hand-drawn roof area, because the energy estimate depends on area and not on IoU. A 95\% confidence interval comes from a bootstrap over crops with 2,000 resamples. Because training has its own randomness, the student is trained with three seeds and we give the mean and standard deviation.
+
+The older baselines in Table 4.2 are reported at a fixed threshold of 0.5 over all 166 crops, and a few results in Sections 4.7 and 4.8 come from an earlier 152-crop version of the test set with 76 calibration and 76 test crops. These numbers are marked as such wherever they appear.
+
+\section{Detecting Existing Solar Panels}
+
+Roofs that already carry panels should not be counted as free. When we ran the eight solar checkpoints we had on the 152 Jaipur crops, all of them were unusable: with the input upsampled 2.6 times they marked 3 to 8\% of roof area as panel, and 31 to 54\% of the marked area was not on a roof at all. Canals, metal-sheet roofs and blue tarpaulins were common detections.
+
+The cause was in our own preprocessing. The script that prepared BDAPPV skipped every image without a mask file, so every training crop contained a panel and the network never saw an example of ``no panel''. We rebuilt the training set with three sources: the BDAPPV Google positives (10,665 training crops), the BDAPPV Google images with no mask (13,978), and 3,955 Jaipur patches taken from places where Open Buildings has no polygon, such as fields, roads and open ground. No Jaipur panel label was used. The network is again a U-Net with ResNet-34, trained for 30 epochs.
+
+BDAPPV Google images are at about 10 cm/px, so Jaipur crops are upsampled by a factor of 2.6 before the panel model sees them.
+
+\section{From Roof Pixels to Energy}
+
+With N roof pixels and a ground sampling distance g = 0.266 m, the roof area, capacity and yearly energy are:
+
+\begin{equation}
+A_{\mathrm{roof}} = N \cdot g^{2}
+\label{eq:3.6}
+\end{equation}
+
+\begin{equation}
+P = \frac{A_{\mathrm{roof}} \cdot k_{\mathrm{usable}}}{\rho} - A_{\mathrm{pv}} \cdot \eta \cdot 1~\mathrm{kW/m^{2}}
+\label{eq:3.7}
+\end{equation}
+
+\begin{equation}
+E = P \cdot \mathrm{PVOUT} \cdot d
+\label{eq:3.8}
+\end{equation}
+
+Here $k_{\mathrm{usable}}$ is the share of roof area that can hold panels, $\rho$ = 10 m\textsuperscript{2} per kWp is the roof area needed for each kWp installed, $A_{\mathrm{pv}}$ is the area of panels already installed, $\eta$ = 0.20 is the module efficiency used to convert that panel area into capacity, PVOUT is the specific yield from the Global Solar Atlas and d = 0.95 is a rooftop derating factor.
+
+Three corrections were made to last semester's formula. First, the earlier version multiplied by a capacity utilisation factor. PVOUT from the Global Solar Atlas already includes soiling and system losses, and multiplying it by a performance ratio as well counts those losses twice. We estimated that this double count would have made the result 22.5\% too low. Second, the predicted roof area is divided by the area ratio measured on hand labels, so that a model which over-predicts or under-predicts area does not pass that bias on to the energy figure. Third, our earlier chain sized capacity at 0.20 kWp for every square metre of usable roof, which is 5 m\textsuperscript{2} per kWp and assumes that modules cover the whole usable area. Real rooftop systems need row spacing and access paths. MNRE guidance gives about 10 m\textsuperscript{2} of shadow-free roof per kWp, so the earlier figures were about twice too high. We now use 10 m\textsuperscript{2} per kWp and also show 12.
+
+The Global Solar Atlas gives PVOUT between 1,627 and 1,641 kWh/kWp per year at five points across Jaipur. We use 1,630.
+
+\section{Pipeline Summary}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}l>{\hsize=1\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Component} & \textbf{Choice} \\
+\midrule
+Teacher & CrossEarth, WHU-Building-A2S weights, DINOv2-L frozen, 8-way TTA \\
+Training images & 8,920 unlabelled Jaipur crops, 512 $\times$ 512, 26.6 cm/px \\
+Targets & Teacher's soft roof probabilities \\
+Student & U-Net with ResNet-34, initialised from the AIRS checkpoint \\
+Loss & 0.5 $\times$ soft BCE + 0.5 $\times$ soft Dice \\
+Optimiser & AdamW, learning rate $10^{-4}$, one-cycle schedule, batch 16, 6 epochs \\
+Checkpoint rule & Last epoch, fixed in advance \\
+Threshold & Chosen on 85 calibration crops \\
+Reporting & 81 test crops, bootstrap CI, 3 seeds \\
+Panel model & U-Net with ResNet-34 on BDAPPV with negatives, input upsampled 2.6$\times$ \\
+Energy & Area $\times$ $k_{\mathrm{usable}}$ / 10 m\textsuperscript{2} per kWp $\times$ PVOUT 1,630 $\times$ 0.95, with area corrected by the hand-label area ratio and existing panels subtracted \\
+\bottomrule
+\end{tabularx}
+\caption[Design summary of the proposed pipeline.]{Design summary of the proposed pipeline.}
+\label{tab:3.1}
+\end{table}

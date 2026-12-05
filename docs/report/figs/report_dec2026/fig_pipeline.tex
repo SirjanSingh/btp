@@ -1,0 +1,122 @@
+\documentclass[border=4pt]{standalone}
+\input{btpstyle}
+% Slightly larger math subscripts at \footnotesize (8 pt), so A_roof etc. stay legible.
+\DeclareMathSizes{8}{8}{7}{6}
+
+% Figure 3.1: block diagram of the proposed pipeline.
+% Number sources:
+%   8,920 unlabelled crops, 512 x 512, 26.6 cm/px ........ Table 3.1, sections 3.2.1 and 3.2.3
+%   DINOv2-L frozen, Reins, Mask2Former, WHU-Building-A2S . section 3.3, Table 3.1
+%   8-way TTA (teacher), soft maps saved as 8-bit images .. section 3.3
+%   ResNet-34 U-Net, AIRS initialisation .................. section 3.4.1
+%   loss 0.5 soft BCE + 0.5 soft Dice ..................... section 3.4.2, eq. (3.1), Table 3.1
+%   6 epochs .............................................. section 3.4.3, Table 3.1
+%   9,072 crops at city inference, student with 8-way TTA . sections 3.2.1 and 4.10
+%   threshold rule sigma(Z) >= tau ........................ section 3.5, eq. (3.4)
+%   panel model: ResNet-34 U-Net, BDAPPV with negatives ... section 3.7, Table 3.1
+%   panel input upsampled 2.6 times ....................... section 3.7, Table 3.1
+%   A_roof = N g^2, g = 0.266 m ........................... section 3.8, eq. (3.6)
+%   area divided by the area ratio from hand labels ....... section 3.8
+%   P formula, rho = 10 m^2/kWp, eta = 0.20 ............... section 3.8, eq. (3.7)
+%   E = P PVOUT d, PVOUT = 1,630, d = 0.95 ................ section 3.8, eq. (3.8), Table 3.1
+%   166 evaluation crops, split by tile into 85 and 81 .... section 3.2.2
+
+\begin{document}
+\frenchspacing
+\thickmuskip=4mu\relax \medmuskip=3mu\relax % fixed math spacing inside centred nodes
+\begin{tikzpicture}[
+  font=\footnotesize,
+  every node/.append style={text=ink},
+  box/.style={draw=ink, line width=0.5pt, rounded corners=2pt, align=center,
+    text width=3.04cm, inner xsep=3pt, inner ysep=2pt, minimum width=3.3cm},
+  data/.style={box, draw=base!80!ink, fill=base!14},
+  teacher/.style={box, draw=teach!80!ink, line width=1pt, fill=teach!16},
+  student/.style={box, draw=ours, line width=1.8pt, fill=ours!16},
+  neutral/.style={box, draw=base!70!ink, line width=0.8pt, fill=white},
+  hand/.style={box, draw=ink, dashed, fill=white, minimum height=1.25cm},
+  flow/.style={-{Stealth[length=2.2mm,width=1.7mm]}, line width=0.8pt, draw=ink, rounded corners=3pt},
+  handflow/.style={flow, dash pattern=on 3pt off 2pt, draw=muted},
+  lbl/.style={inner sep=1.5pt, align=center},
+]
+
+% Column centres (cm)
+\def\ca{0}\def\cb{3.95}\def\cc{7.9}\def\cd{11.85}
+
+% ---------------- training row ----------------
+\node[data, minimum height=2.45cm] (crops) at (\ca,0)
+  {\textbf{Unlabelled\\Jaipur crops}\\[2pt]8,920 crops\\$512\times512$ px\\26.6 cm/px};
+\node[teacher, minimum height=2.45cm] (teach) at (\cb,0)
+  {\textbf{Teacher: CrossEarth}\\[2pt]DINOv2-L (frozen)\\+ Reins adapters\\+ Mask2Former head\\WHU-Building-A2S\\weights, 8-way TTA};
+\node[data, draw=teach!80!ink, minimum height=2.45cm] (soft) at (\cc,0)
+  {\textbf{Soft roof maps}\\[2pt]teacher probability $T$\\for every pixel,\\saved as\\8-bit images};
+\node[student, minimum height=2.45cm] (train) at (\cd,0)
+  {\textbf{Student training}\\[2pt]U-Net, ResNet-34\\starts from AIRS\\weights; 6 epochs\\loss: 0.5 soft BCE\\+ 0.5 soft Dice};
+
+\draw[flow] (crops) -- (teach);
+\draw[flow] (teach) -- (soft);
+\draw[flow] (soft) -- (train);
+\draw[flow] (crops.north) -- (\ca,1.62) -- node[lbl, fill=white, pos=0.5] {same crops as input images} (\cd,1.62) -- (train.north);
+
+% ---------------- hand-label branch ----------------
+\node[hand] (calib) at (\cc,-3.22)
+  {\textbf{85 calibration crops}\\choose the threshold $\tau$\\(highest IoU)};
+\node[hand] (test) at (\cd,-3.22)
+  {\textbf{81 test crops}\\scoring only:\\IoU and area ratio};
+\node[lbl] (handtitle) at ($(\cc,-2.27)!0.5!(\cd,-2.27)$)
+  {\textbf{Hand-labelled Jaipur crops} (166, split by tile)};
+
+% ---------------- city inference rows ----------------
+\node[data, minimum height=1.9cm] (city) at (\ca,-6.25)
+  {\textbf{Jaipur imagery}\\[2pt]all 9,072 crops};
+\node[student, minimum height=1.9cm] (stud) at (\cb,-6.25)
+  {\textbf{Trained student}\\[2pt]U-Net, ResNet-34\\with 8-way TTA\\output \mbox{$\sigma(Z)$}};
+\node[neutral, minimum height=1.9cm] (mask) at (\cc,-6.25)
+  {\textbf{Roof mask}\\[2pt]\mbox{$\sigma(Z)\geq\tau$}\\$N$ roof pixels};
+\node[neutral, minimum height=1.9cm] (area) at (\cd,-6.25)
+  {\textbf{Roof area}\\[2pt]\mbox{$A_{\mathrm{roof}} = N g^{2}$}\\\mbox{$g=0.266$ m}\\divided by the area\\ratio on hand labels};
+
+\node[neutral, fill=base!30, line width=1.4pt, minimum height=2.15cm] (panel) at (\cb,-8.9)
+  {\textbf{Panel model}\\[2pt]U-Net, ResNet-34\\BDAPPV + negatives\\input upsampled $2.6\times$\\finds existing panels};
+\node[neutral, minimum height=2.15cm] (cap) at (\cc,-8.9)
+  {\textbf{Capacity}\\[2pt]\mbox{$P = A_{\mathrm{roof}}\,k_{\mathrm{usable}}/\rho$}\\\mbox{${}- A_{\mathrm{pv}}\,\eta\cdot 1$ kW/m$^{2}$}\\[1pt]\mbox{$\rho = 10$ m$^{2}$/kWp}\\\mbox{$\eta = 0.20$}};
+\node[neutral, minimum height=2.15cm] (energy) at (\cd,-8.9)
+  {\textbf{Yearly energy}\\[2pt]\mbox{$E = P\cdot\mathrm{PVOUT}\cdot d$}\\[1pt]PVOUT = 1,630\\kWh/kWp per year\\\mbox{$d = 0.95$}};
+
+\draw[flow] (city) -- (stud);
+\draw[flow] (stud) -- (mask);
+\draw[flow] (mask) -- (area);
+\draw[flow] (city.south) |- (panel.west);
+\draw[flow] (panel) -- node[lbl, above] {$A_{\mathrm{pv}}$} (cap);
+\draw[flow] (area.south) -- (\cd,-7.52) -- (\cc,-7.52) -- (cap.north);
+\draw[flow] (cap) -- (energy);
+
+% trained weights: training -> inference
+\draw[flow, draw=ours, line width=1.6pt] (train.south) -- (\cd,-1.72) -- (\cb,-1.72) -- (stud.north);
+\node[lbl, anchor=east] at (\cb-0.1,-3.22) {trained\\student\\weights};
+
+% hand labels: nothing goes into training. At the city stage they supply the threshold
+% (calibration half) and the area ratios used in the energy figure (section 3.8; the
+% ranges in Table 4.8 use both halves). Predicted masks are scored on the test half.
+\draw[handflow] (calib.south) -- node[lbl, left, pos=0.42] {$\tau$} (calib.south |- mask.north);
+\draw[handflow] ($(mask.north)+(0.9,0)$) -- (\cc+0.9,-4.35) -| (test.south);
+\node[lbl, fill=white] at (10.35,-4.35) {predicted masks};
+\draw[handflow] (12.95,-4.0) -- (12.95,-4.0 |- area.north);
+\node[lbl, anchor=east] at (12.86,-4.35) {area\\[-1pt]ratio};
+
+% titles of the two phases
+\node[lbl, anchor=west] (ttitle) at (-1.62,2.12)
+  {\textbf{Training time} (run once): no Jaipur hand label or footprint trains the teacher or student};
+\node[lbl, anchor=west] (ititle) at (-1.62,-10.35)
+  {\textbf{City inference:} the only networks run are the trained student and the panel model};
+
+% frames
+\begin{scope}[on background layer]
+  \draw[draw=muted, line width=0.6pt, rounded corners=4pt]
+    (-1.8,-1.4) rectangle (13.65,2.4);
+  \draw[draw=ink, line width=0.9pt, dash pattern=on 4pt off 2.5pt, rounded corners=4pt]
+    (6.1,-4.0) rectangle (13.65,-2.0);
+  \draw[draw=ink, line width=1.1pt, fill=grid!55, rounded corners=4pt]
+    (-1.8,-10.64) rectangle (13.65,-4.7);
+\end{scope}
+\end{tikzpicture}
+\end{document}

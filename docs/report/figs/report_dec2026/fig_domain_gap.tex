@@ -1,0 +1,59 @@
+\documentclass[border=4pt]{standalone}
+\input{btpstyle}
+
+% Domain gap between AIRS (source) and Jaipur (target). Small multiples, one axis each.
+% All six values are from Table 1.1 (section 1.2); Jaipur building figures come from
+% Open Buildings polygons over the study area (Table 1.1 caption).
+%   ground resolution ............ 7.5 vs 26.6 cm/px     Table 1.1
+%   median building size ......... 21,084 vs 913 px      Table 1.1 (also section 4.2)
+%   pixels that are building ..... 7.69 vs 28.19 percent Table 1.1
+
+\pgfplotsset{
+  gap/.style={
+    btp,
+    scale only axis, width=3.55cm, height=4.3cm,
+    xmin=-0.6, xmax=1.6, ymin=0,
+    xtick={0,1}, xticklabels={AIRS,Jaipur},
+    x tick style={draw=none},
+    xmajorgrids=false, ymajorgrids=false,
+    ybar, bar width=0.95cm,
+    scaled y ticks=false,
+    y tick label style={/pgf/number format/fixed, /pgf/number format/1000 sep={{{,}}}},
+    title style={font=\small\bfseries, text=ink, align=center, yshift=1pt},
+    clip=false,
+  },
+  airs/.style={fill=base, draw=base!70!ink, line width=0.6pt, bar shift=0pt},
+  jaipur/.style={fill=ours, draw=ours!55!ink, line width=0.6pt, bar shift=0pt},
+}
+\newcommand{\val}[3]{\node[font=\small, text=ink, anchor=south, inner sep=2pt] at (axis cs:#1,#2) {#3};}
+
+\begin{document}
+\begin{tikzpicture}
+% Table 1.1, row "Ground resolution"
+\begin{axis}[gap, name=res, title={Ground resolution\\(cm per pixel)},
+    ymax=31, ytick={0,10,20,30}]
+  \addplot[airs] coordinates {(0,7.5)};
+  \addplot[jaipur] coordinates {(1,26.6)};
+  \val{0}{7.5}{7.5}
+  \val{1}{26.6}{26.6}
+\end{axis}
+% Table 1.1, row "Median building size"
+\begin{axis}[gap, name=size, at={($(res.south east)+(1.75cm,0)$)}, anchor=south west,
+    title={Median building size\\(pixels)},
+    ymax=24800, ytick={0,8000,16000,24000}, yticklabels={0,{8,000},{16,000},{24,000}}]
+  \addplot[airs] coordinates {(0,21084)};
+  \addplot[jaipur] coordinates {(1,913)};
+  \val{0}{21084}{21,084}
+  \val{1}{913}{913}
+\end{axis}
+% Table 1.1, row "Share of pixels that are building"
+\begin{axis}[gap, name=share, at={($(size.south east)+(1.25cm,0)$)}, anchor=south west,
+    title={Share of pixels that\\are building (\%)},
+    ymax=31, ytick={0,10,20,30}]
+  \addplot[airs] coordinates {(0,7.69)};
+  \addplot[jaipur] coordinates {(1,28.19)};
+  \val{0}{7.69}{7.69\%}
+  \val{1}{28.19}{28.19\%}
+\end{axis}
+\end{tikzpicture}
+\end{document}

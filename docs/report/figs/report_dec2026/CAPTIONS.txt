@@ -1,0 +1,49 @@
+Figure captions and where to insert each PNG (PNG files).
+Numbers follow order of appearance: the old Figure 4.1 (qualitative) becomes Figure 4.5.
+
+fig_domain_gap.png
+  Section 1.2, Table 1.1
+  FIGURE 1.1: Domain gap between the AIRS source data and the Jaipur target data.
+
+fig_pipeline.png
+  Section 3.1, placeholder FIGURE 3.1
+  FIGURE 3.1: Block diagram of the proposed pipeline, from the CrossEarth teacher to the energy estimate.
+
+fig_adaptation_ob.png
+  Section 4.3, Table 4.1
+  FIGURE 4.1: Adaptation methods scored against Open Buildings footprints (1,701 crops, three held-out tiles).
+
+fig_hand_iou_models.png
+  Section 4.3, Table 4.2
+  FIGURE 4.2: Models scored against hand-drawn roofs at a fixed threshold of 0.5.
+
+fig_epochs.png
+  Section 4.6, paragraph that lists the six per-epoch IoU values
+  FIGURE 4.3: Student test IoU after each training epoch, seed 0, on the earlier 152-crop set, with the 95% bootstrap interval.
+
+fig_teacher_student.png
+  Section 4.6, Table 4.5
+  FIGURE 4.4: Teacher and student compared with the other routes on the 81 test crops.
+
+fig_qualitative.png
+  Section 4.6, placeholder FIGURE 4.1
+  FIGURE 4.5: Qualitative results on four hand-labelled Jaipur crops: image, hand label and student prediction.
+
+fig_error_edges.png
+  Section 4.8, Table 4.7
+  FIGURE 4.6: Where the remaining error lies: IoU with a band around hand-drawn edges ignored, and the split of wrong pixels. Measured on the U-Net trained on Open Buildings labels (with TTA, IoU 0.706) on the test half of the earlier 152-crop set, not on the student.
+
+fig_solar.png
+  Section 4.9, second paragraph
+  FIGURE 4.7: Solar panel model: transfer across image providers, and false detections on Jaipur before and after adding negative images. In panel (a) each run is scored at its own best threshold (0.5, 0.5, 0.8 and 0.1). There are no Jaipur panel labels, so there is no Jaipur panel accuracy score.
+
+fig_energy.png
+  Section 4.10, Table 4.8
+  FIGURE 4.8: Rooftop solar potential of the study area for different usable roof shares.
+
+fig_error_budget.png
+  Section 4.10, paragraph on the September error budget
+  FIGURE 4.9: Share of variance in the September error budget of the first end-to-end energy estimate. This budget was drawn up before the change to 10 square metres of roof per kWp. Other terms are the rooftop derate and a correction for eroded training labels.
+
+Optional extra sentence for the qualitative caption:
+  Student seed 0 with TTA at threshold 0.55; for each density level, the test crop whose IoU is closest to the median of the 66 reviewed test crops that have saved student outputs.

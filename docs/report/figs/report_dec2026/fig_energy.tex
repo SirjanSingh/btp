@@ -1,0 +1,60 @@
+\documentclass[border=4pt]{standalone}
+\input{btpstyle}
+% btpstyle's "major grid style={grid,...}" is read as the pgfplots key grid (both directions, dark lines);
+% restate it with the colour only. Each axis switches on just the grid it needs.
+\pgfplotsset{btp/.append style={grid=none, major grid style={draw=grid, line width=0.4pt}}}
+% Sources (report Section 4.10):
+%   rows k_usable 0.33 / 0.50 / 0.60: Table 4.8 (capacity GWp and energy TWh/yr, 10 m2 per kWp);
+%   row k_usable 0.30 (value used for Bhopal) and row k_usable 0.50 at 12 m2 per kWp:
+%     text paragraph under Table 4.8;
+%   existing rooftop solar 59 to 93 MWp (lower bound): Sections 4.9 and 4.12;
+%   0.60 as "our earlier assumption": Section 4.10, error budget paragraph.
+% Each range runs from the calibration-half (low) to the test-half (high) area correction.
+% Cross-check: experiments/2026-11-25-student-energy/results.json ("mean_of_seeds", "existing_pv")
+% and its README.md; all values agree to the two decimals shown.
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[btp, name=e, scale only axis, width=6.7cm, height=5.4cm,
+  axis y line*=left, xmin=1.0, xmax=3.0, ymin=0.35, ymax=5.95, y dir=reverse,
+  xtick={1.0,1.5,2.0,2.5,3.0}, xmajorgrids,
+  xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=1, /pgf/number format/fixed zerofill},
+  ytick={1,2,3,4,5.3},
+  yticklabels={{0.30 (used for Bhopal)},{0.33},{\bfseries 0.50 (central case)},{0.60 (earlier assumption)},{0.50, at 12 m$^2$ per kWp}},
+  y tick style={draw=none},
+  yticklabel style={font=\footnotesize},
+  xlabel={Capacity (GWp)},
+  clip=false]
+  % highlight band behind the central case
+  \begin{scope}[on background layer]
+    \fill[ours!10] (axis cs:1.0,2.55) rectangle (axis cs:3.0,3.45);
+  \end{scope}
+  % floating range bars: low, high in GWp
+  \foreach \y/\lo/\hi in {1/1.25/1.39, 2/1.38/1.54, 4/2.59/2.88}{
+    \edef\temp{\noexpand\draw[fill=ours!40, draw=ink, line width=0.5pt]
+      (axis cs:\lo,\y-0.27) rectangle (axis cs:\hi,\y+0.27);}
+    \temp}
+  \draw[fill=ours, draw=ink, line width=1.1pt] (axis cs:2.14,2.73) rectangle (axis cs:2.39,3.27);
+  % 12 m2 per kWp alternative: hatched, dashed outline, below a separator
+  \draw[fill=white, draw=none] (axis cs:1.77,5.03) rectangle (axis cs:1.97,5.57);
+  \draw[pattern=north east lines, pattern color=ours!80!ink, draw=ink, dashed, line width=0.7pt]
+    (axis cs:1.77,5.03) rectangle (axis cs:1.97,5.57);
+  \draw[muted, dashed, line width=0.4pt] ([xshift=-4.0cm]axis cs:1.0,4.65) -- ([xshift=4.65cm]axis cs:3.0,4.65);
+  % value columns to the right of the plot: capacity and energy as text (no second axis)
+  \foreach \y/\c/\t in {1/{1.25 to 1.39}/{1.93 to 2.16}, 2/{1.38 to 1.54}/{2.14 to 2.39},
+      4/{2.59 to 2.88}/{4.01 to 4.46}, 5.3/{1.77 to 1.97}/{2.74 to 3.05}}{
+    \edef\temp{\noexpand\node[font=\noexpand\footnotesize, anchor=center] at ([xshift=1.15cm]axis cs:3.0,\y) {\c};
+      \noexpand\node[font=\noexpand\footnotesize, anchor=center] at ([xshift=3.55cm]axis cs:3.0,\y) {\t};}
+    \temp}
+  \node[font=\footnotesize\bfseries, anchor=center] at ([xshift=1.15cm]axis cs:3.0,3) {2.14 to 2.39};
+  \node[font=\footnotesize\bfseries, anchor=center] at ([xshift=3.55cm]axis cs:3.0,3) {3.32 to 3.69};
+  % column headers
+  \node[font=\footnotesize\itshape, anchor=south, align=center] at ([xshift=1.15cm,yshift=1mm]axis cs:3.0,0.35) {Capacity\\(GWp)};
+  \node[font=\footnotesize\itshape, anchor=south, align=center] at ([xshift=3.55cm,yshift=1mm]axis cs:3.0,0.35) {Energy\\(TWh per year)};
+  \node[font=\footnotesize\itshape, anchor=south east, align=right] at ([xshift=-1mm,yshift=1mm]axis cs:1.0,0.35) {Usable roof share\\$k_{\mathrm{usable}}$};
+\end{axis}
+\node[font=\footnotesize, text=muted, anchor=north, align=center]
+  at ($(current bounding box.south)+(0,-1mm)$)
+  {10 m$^2$ of roof per kWp unless stated.
+   Existing rooftop solar, already subtracted: at least 59 to 93 MWp.};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,68 @@
+\section{The Area of Work}
+
+This project lies between remote sensing, deep learning for computer vision and renewable energy planning. The aim is to look at overhead images of a city and work out how much electricity its rooftops could produce if they carried solar panels. To do that we need a map of every roof, a map of the panels that are already installed, and a way of converting area into energy.
+
+Both maps are produced by semantic segmentation, where a network assigns a label to each pixel of an image. Our two tasks are binary: roof against background, and solar panel against background. In the first semester we built both models on public datasets from New Zealand and France and they did well on those datasets. The work of this semester started when we tried the same models on an Indian city.
+
+\section{Problem Addressed}
+
+Last semester a U-Net with a ResNet-34 encoder trained on the AIRS dataset [3] reached an IoU of 0.9016 on a 210-tile test subset and 0.8664 on the full test split. The same architecture trained on BDAPPV [4] reached 0.8484 on solar panels. The plan for this semester was to carry the two models to Jaipur and produce an energy figure for the city.
+
+The rooftop model did not survive the move. Our Jaipur imagery covers about 175 km\textsuperscript{2} in 16 tiles at 26.6 cm per pixel. On these tiles the AIRS model marked only 5.7\% of the pixels as roof, while Google's Open Buildings footprints [9] put the building share at 28.2\%. When we later drew roofs by hand and scored the model against them, its IoU was 0.155. A model that was above 0.90 in Christchurch was close to useless in Jaipur.
+
+Table 1.1 lists the differences we measured between the two datasets, and Figure~\ref{fig:fig_domain_gap} plots three of them. The pixels are 3.55 times coarser in Jaipur, the buildings are far smaller in pixel terms, and they are packed much more tightly.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.15\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.95\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.9\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Property} & \textbf{AIRS (source)} & \textbf{Jaipur (target)} \\
+\midrule
+Ground resolution & 7.5 cm/px & 26.6 cm/px \\
+Median building size & 21,084 px & 913 px \\
+Share of pixels that are building & 7.69\% & 28.19\% \\
+Buildings that touch a neighbour & not measured & 78.0\% \\
+Imagery & Orthorectified aerial photographs & Off-nadir map tiles \\
+Pixel labels & Full roof masks & None \\
+\bottomrule
+\end{tabularx}
+\caption[Differences between the AIRS source data and the Jaipur target data.]{Differences between the AIRS source data and the Jaipur target data. Jaipur figures come from the Open Buildings polygons over the study area.}
+\label{tab:1.1}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{Figures/fig_domain_gap.pdf}{\fitfigure[0.82]{Figures/fig_domain_gap.pdf}}{\missingfigure{fig\_\allowbreak{}domain\_\allowbreak{}gap}}
+\caption{Domain gap between the AIRS source data and the Jaipur target data.}
+\label{fig:fig_domain_gap}
+\end{figure}
+
+The usual answer to this situation is to label a few hundred images of the new city and fine-tune. We decided not to take that route, because it has to be repeated for every new city and labelling is the slow and costly step. The question for this semester therefore became: can we get a usable rooftop model for Jaipur without using any Jaipur label for training, and can we prove how good it is on roofs that a person has drawn?
+
+That question splits into four pieces of work:
+
+\begin{enumerate}
+
+\item Build a hand-labelled test set for Jaipur, so that results are measured on real roofs and not on a proxy.
+
+\item Find an adaptation method that works when the source and target differ this much.
+
+\item Keep the final model small enough to run over the whole city.
+
+\item Convert the roof map into installed capacity and yearly energy, and state how uncertain the number is.
+
+\end{enumerate}
+
+\section{Existing Approaches and Where They Fall Short}
+
+Supervised segmentation is the strongest existing approach. Networks trained on clean labels from the test city reach about 0.83 IoU on the Inria benchmark [8] and 0.899 on AIRS with PSPNet [3, 6]. These numbers need thousands of labelled images from the same place, which we do not have for any Indian city.
+
+Unsupervised domain adaptation (UDA) tries to move a model from a labelled source to an unlabelled target. Methods such as AdaBN [11], FDA [12], class-balanced self-training [13] and the more recent DAFormer [15] and DUDA [16] were mostly developed on street-scene benchmarks, where source and target share the same resolution and similar object sizes. We tested several of them from the AIRS model and none came close to a usable result (Section 4.3).
+
+Building footprint products are a third option. Open Buildings [9] gives 523,283 polygons over our study area for free. The polygons are footprints on the ground and not roof outlines, and in off-nadir imagery the two do not coincide. Against our hand labels the footprints themselves score only about 0.50 IoU.
+
+Lastly, country-scale solar mapping systems such as DeepSolar [5] and its German follow-up [26] detect existing installations in the US and Europe. The German study reported that the US model had to be retrained for Germany, which is the same transfer problem we met. Google's Satellite Sunroof [27] targets the Global South but depends on proprietary training data.
+
+Our approach is to take a remote-sensing foundation model as the teacher, let it label unlabelled Jaipur tiles, and train last semester's small U-Net on those labels. The components are known. What we add is the setting, a hand-labelled Indian test set, and a like-for-like comparison of the options on that set.

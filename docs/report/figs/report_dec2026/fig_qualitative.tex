@@ -1,0 +1,22 @@
+% Four hand-labelled Jaipur test crops: image, hand label, student prediction.
+% Run `python qual_prep.py` first. Source and selection rule: ../qual_st (see qual_prep.py).
+% IoU values: ../qual_st/picks.json, re-checked from the masks in qual_prep.py (0.784, 0.715, 0.724, 0.666).
+\documentclass[border=4pt]{standalone}
+\input{btpstyle}
+\begin{document}
+\begin{tikzpicture}[every node/.style={inner sep=0pt, text=ink, font=\small}]
+\def\W{4.55}\def\S{4.67}
+\foreach \c/\head in {0/Image, 1/Hand label, 2/Student prediction}
+  \node[anchor=south] at (\c*\S, \W/2+0.15) {\head};
+\foreach \r/\tag/\iou in {0/Very dense/0.78, 1/Dense/0.72, 2/Moderate/0.72, 3/Sparse/0.67} {
+  \foreach \c/\k in {0/img, 1/gt, 2/st}
+    \node at (\c*\S, -\r*\S) {\includegraphics[width=\W cm]{qual_img/r\r_\k.jpg}};
+  \node[rotate=90, anchor=south] at (-\W/2-0.15, -\r*\S) {\tag\ (IoU \iou)};
+}
+% ground scale: 512 px x 0.266 m = 136 m per crop; 25 m = 25/136.2 of the width
+\begin{scope}[shift={(-\W/2, -3*\S-\W/2-0.25)}]
+  \draw[line width=1.2pt, ink] (0,0) -- ({\W*25/136.2},0);
+  \node[anchor=west] at ({\W*25/136.2+0.12},0) {\footnotesize 25 m (each crop is about 136 m across)};
+\end{scope}
+\end{tikzpicture}
+\end{document}

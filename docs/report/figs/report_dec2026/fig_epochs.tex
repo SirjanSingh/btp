@@ -1,0 +1,42 @@
+\documentclass[border=4pt]{standalone}
+\input{btpstyle}
+\begin{document}
+\begin{tikzpicture}
+% Test IoU per epoch (0.678, 0.697, 0.703, 0.691, 0.696, 0.702): report section 4.6,
+% seed 0, earlier 152-crop set (76 calibration, 76 test crops). Single pass (no TTA).
+% Cross-checked to 3 d.p. against diagnostics/hand_labels/student_a2s_soft.json "history".
+% 95% bootstrap interval of the TEST IoU: same JSON, history[*].test_iou_boot95.
+% The threshold is re-chosen on the calibration half at every epoch (0.55 or 0.60).
+\begin{axis}[
+  btp,
+  scale only axis, width=13.4cm, height=6.6cm,
+  xmin=0.7, xmax=7.75,
+  ymin=0.64, ymax=0.74,
+  xtick={1,...,6},
+  ytick={0.64,0.66,0.68,0.70,0.72,0.74},
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2, /pgf/number format/fixed zerofill},
+  ymajorgrids, xmajorgrids=false,
+  major grid style={draw=grid, line width=0.4pt},
+  xlabel={Training epoch (student, seed 0)},
+  x label style={at={(axis description cs:0.40,-0.09)}, anchor=north},
+  ylabel={Pooled pixel IoU, hand labels\\(earlier 152-crop set; axis starts at 0.64)},
+  ylabel style={align=center},
+  legend style={at={(0.01,1.0)}, anchor=north west, legend columns=1},
+]
+\addplot[name path=lo, draw=none, forget plot] coordinates
+  {(1,0.6532) (2,0.6710) (3,0.6756) (4,0.6646) (5,0.6687) (6,0.6745)};
+\addplot[name path=hi, draw=none, forget plot] coordinates
+  {(1,0.7039) (2,0.7233) (3,0.7301) (4,0.7181) (5,0.7237) (6,0.7295)};
+\addplot[ours!16, forget plot] fill between[of=lo and hi];
+\addlegendimage{area legend, fill=ours!16, draw=ours!40}
+\addlegendentry{95\% bootstrap interval of test IoU}
+
+\addplot[ours, line width=1.4pt, mark=*, mark size=2.8pt, mark options={fill=ours}, forget plot,
+  nodes near coords, every node near coord/.append style={anchor=south, yshift=3pt, font=\footnotesize}]
+  coordinates {(1,0.678) (2,0.697) (3,0.703) (4,0.691) (5,0.696) (6,0.702)};
+
+\node[anchor=west, align=left, font=\small\bfseries, text=ours!80!black] at (axis cs:6.27,0.702)
+  {Test IoU\\[-1pt]\footnotesize\mdseries 76 crops};
+\end{axis}
+\end{tikzpicture}
+\end{document}

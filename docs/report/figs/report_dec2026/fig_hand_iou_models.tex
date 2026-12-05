@@ -1,0 +1,97 @@
+\documentclass[border=4pt]{standalone}
+\input{btpstyle}
+\begin{document}
+\begin{tikzpicture}
+% All IoU, precision and recall values: report Table 4.2 (hand-drawn roofs, fixed
+% threshold 0.5, all 166 crops). Cross-checked: diagnostics/hand_labels/review_v2/
+% models_v2_best.md. Range row 0.04 to 0.13: Table 4.2, scored on the earlier 136-crop
+% set only (cross-checked: diagnostics/hand_labels/models_r12b2.json, n_crops = 136).
+
+% ---------------- left panel: IoU ----------------
+\begin{axis}[
+  btp, name=iou,
+  scale only axis, width=6.7cm, height=6.4cm,
+  xmin=0, xmax=0.76,
+  ymin=0.4, ymax=6.6, y dir=reverse,
+  ytick={1,...,6},
+  yticklabels={
+    {AIRS model, no Jaipur data},
+    {Self-training, eight weaker arms},
+    {DUDA, our run},
+    {Self-training, best arm},
+    {Open Buildings footprints},
+    {U-Net trained on Open Buildings},
+  },
+  y tick style={draw=none},
+  xtick={0,0.2,0.4,0.6},
+  xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=1, /pgf/number format/fixed zerofill},
+  xmajorgrids, ymajorgrids=false,
+  major grid style={draw=grid, line width=0.4pt},
+  xlabel={IoU against hand-drawn roofs\\(threshold 0.5, 166 crops)},
+  xlabel style={align=center},
+  legend style={at={(0.40,1.03)}, anchor=south, legend columns=1, row sep=1pt},
+]
+\addlegendimage{area legend, draw=ink, line width=0.3pt, fill=base}
+\addlegendentry{AIRS model and label-free self-training}
+\addlegendimage{area legend, draw=ink, line width=0.3pt, fill=weak,
+  postaction={pattern={Dots[distance=3.2pt, radius=0.65pt]}, pattern color=ink}}
+\addlegendentry{Open Buildings routes}
+
+\addplot[xbar, bar width=13pt, bar shift=0pt, draw=ink, line width=0.3pt, fill=base, forget plot,
+  nodes near coords, every node near coord/.append style={anchor=west, fill=white, inner sep=1.5pt, xshift=2pt}]
+  coordinates {(0.155,1) (0.278,3) (0.328,4)};
+\addplot[xbar, bar width=13pt, bar shift=0pt, draw=ink, line width=0.3pt, fill=weak, forget plot,
+  postaction={pattern={Dots[distance=3.2pt, radius=0.65pt]}, pattern color=ink},
+  nodes near coords, every node near coord/.append style={anchor=west, fill=white, inner sep=1.5pt, xshift=2pt}]
+  coordinates {(0.514,5) (0.643,6)};
+
+% eight weaker arms: a range, not one value
+\draw[draw=ink, line width=0.5pt, fill=base!35, densely dashed]
+  (axis cs:0.04,1.80) rectangle (axis cs:0.13,2.20);
+\draw[ink, line width=1.2pt] (axis cs:0.04,1.72) -- (axis cs:0.04,2.28);
+\draw[ink, line width=1.2pt] (axis cs:0.13,1.72) -- (axis cs:0.13,2.28);
+\node[anchor=west, align=left, font=\footnotesize, text=ink, fill=white, inner sep=1.5pt] at (axis cs:0.142,2)
+  {range 0.04 to 0.13\\[-1pt]\scriptsize(earlier 136-crop set)};
+\end{axis}
+
+% ---------------- right panel: precision and recall ----------------
+\begin{axis}[
+  btp,
+  at={($(iou.south east)+(0.55cm,0)$)}, anchor=south west,
+  scale only axis, width=3.9cm, height=6.4cm,
+  xmin=-0.12, xmax=1.12,
+  ymin=0.4, ymax=6.6, y dir=reverse,
+  ytick={1,...,6}, yticklabels={},
+  y tick style={draw=none},
+  xtick={0,0.5,1},
+  xticklabels={0,0.5,1.0},
+  xmajorgrids, ymajorgrids=false,
+  major grid style={draw=grid, line width=0.4pt},
+  xlabel={Precision and recall\\(same protocol)},
+  xlabel style={align=center},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=1, row sep=1pt},
+]
+\addlegendimage{only marks, mark=*, mark size=2.6pt, mark options={draw=ink, fill=ink}}
+\addlegendentry{Precision}
+\addlegendimage{only marks, mark=square*, mark size=2.4pt, mark options={draw=ink, fill=white, line width=0.8pt}}
+\addlegendentry{Recall}
+
+% connectors
+\foreach \y/\a/\b in {1/0.16/0.78, 3/0.31/0.71, 4/0.37/0.76, 5/0.62/0.76, 6/0.76/0.81}
+  {\edef\tmp{\noexpand\draw[muted, line width=0.7pt] (axis cs:\a,\y) -- (axis cs:\b,\y);}\tmp}
+
+\addplot[only marks, mark=*, mark size=2.6pt, mark options={draw=ink, fill=ink}, forget plot]
+  coordinates {(0.78,1) (0.71,3) (0.76,4) (0.76,5) (0.76,6)};
+\addplot[only marks, mark=square*, mark size=2.4pt, mark options={draw=ink, fill=white, line width=0.8pt}, forget plot]
+  coordinates {(0.16,1) (0.31,3) (0.37,4) (0.62,5) (0.81,6)};
+
+% value labels: lower value on the left, higher value on the right
+\foreach \y/\lo/\hi in {1/0.16/0.78, 3/0.31/0.71, 4/0.37/0.76, 5/0.62/0.76, 6/0.76/0.81}
+  {\edef\tmp{%
+     \noexpand\node[anchor=east, font=\noexpand\scriptsize, fill=white, inner sep=1pt, xshift=-4pt] at (axis cs:\lo,\y) {\lo};%
+     \noexpand\node[anchor=west, font=\noexpand\scriptsize, fill=white, inner sep=1pt, xshift=4pt] at (axis cs:\hi,\y) {\hi};}\tmp}
+
+\node[font=\scriptsize, text=muted, fill=white, inner sep=1.5pt] at (axis cs:0.5,2) {not reported};
+\end{axis}
+\end{tikzpicture}
+\end{document}

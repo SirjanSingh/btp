@@ -1,0 +1,92 @@
+\documentclass[a4paper, 11pt, oneside]{Dissertation}
+\usepackage{times}
+\usepackage{epsfig}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{latexsym}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage[english]{babel}
+\usepackage{longtable}
+\usepackage[numbers]{natbib}
+\usepackage{booktabs,tabularx,array}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{url}
+\graphicspath{{Figures/}{./}}
+\renewcommand{\baselinestretch}{1.2}
+\onecolumn
+
+% natural size if the figure fits, otherwise shrink; #1 = max height / textheight
+\newsavebox{\figbox}
+\newcommand{\fitfigure}[2][0.82]{%
+  \sbox{\figbox}{\includegraphics{#2}}%
+  \ifdim\wd\figbox>\linewidth
+    \includegraphics[width=\linewidth,height=#1\textheight,keepaspectratio]{#2}%
+  \else
+    \ifdim\ht\figbox>#1\textheight
+      \includegraphics[height=#1\textheight]{#2}%
+    \else
+      \usebox{\figbox}%
+    \fi
+  \fi}
+\newcommand{\missingfigure}[1]{\fbox{MISSING FIGURE #1}}
+
+% Red tag on the drafted front pages. Change \draftfalse to \drafttrue to show it.
+\newif\ifdraft
+\draftfalse
+\newcommand{\draftmark}[1]{\ifdraft\par{\color{red}\bfseries [DRAFT: #1]}\par\fi}
+
+\begin{document}
+\hypersetup{urlcolor=black,
+  pdftitle={An End-to-End Pipeline for Solar Energy Generation Estimation from Satellite Imagery},
+  pdfauthor={Khushi Singhal, Sirjan Singh, Priyal Maheshwari},
+  pdfsubject={B.Tech Project Report, The LNM Institute of Information Technology},
+  pdfkeywords={semantic segmentation, domain adaptation, rooftop solar potential, remote sensing}}
+\sloppy
+\pagenumbering{roman}
+
+\input{AuxPages/title1.tex}
+\input{AuxPages/Copyright.tex}
+\input{AuxPages/certificate.tex}
+
+\chapter*{Acknowledgments}
+\input{AuxPages/acknowledgements.tex}
+
+\chapter*{Abstract}
+\input{AuxPages/abstract.tex}
+
+\pagestyle{fancy}
+\tableofcontents
+\listoffigures
+\listoftables
+\newpage
+
+\mainmatter
+\chapter{Introduction}
+\lhead{\emph{chapter: 01}}
+\input{Chapters/Chapter1.tex}
+
+\chapter{Literature Review}
+\lhead{\emph{chapter: 02}}
+\input{Chapters/Chapter2.tex}
+
+\chapter{Proposed System}
+\lhead{\emph{chapter: 03}}
+\input{Chapters/Chapter3.tex}
+
+\chapter{Simulation and Results}
+\lhead{\emph{chapter: 04}}
+\input{Chapters/Chapter4.tex}
+
+\chapter{Conclusions and Future Work}
+\lhead{\emph{chapter: 05}}
+\input{Chapters/Chapter5.tex}
+
+\newpage
+\addtotoc{Bibliography}
+\lhead{\emph{Bibliography}}
+{\small
+\input{Chapters/bibliography.tex}
+}
+\end{document}

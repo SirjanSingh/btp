@@ -1,0 +1,35 @@
+% Shared style for the BTP report figures. \input{btpstyle} right after \documentclass.
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}   % Times-like, matches a Word report
+\usepackage{xcolor,graphicx}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,patterns,patterns.meta,shapes.geometric}
+\usepgfplotslibrary{fillbetween,groupplots}
+
+% Palette (dataviz reference, validated). Meaning is fixed across all figures.
+\definecolor{ours}{HTML}{257DE0}     % student (proposed)
+\definecolor{teach}{HTML}{00B894}    % CrossEarth teacher
+\definecolor{weak}{HTML}{F47230}     % Open Buildings / footprint route
+\definecolor{base}{HTML}{9C9C9C}     % AIRS baseline, failed adaptation
+\definecolor{ink}{HTML}{191919}
+\definecolor{muted}{HTML}{666666}
+\definecolor{grid}{HTML}{E4E4E4}
+
+\pgfplotsset{
+  btp/.style={
+    width=15cm, height=7.2cm,
+    axis line style={ink, line width=0.4pt},
+    axis x line*=bottom, axis y line*=left,
+    tick style={ink, line width=0.4pt},
+    tick label style={font=\small, text=ink},
+    label style={font=\small, text=ink},
+    major grid style={draw=grid, line width=0.4pt},
+    legend style={font=\footnotesize, draw=none, fill=none, legend cell align=left},
+    every node near coord/.append style={font=\footnotesize, text=ink,
+      /pgf/number format/fixed, /pgf/number format/precision=3, /pgf/number format/fixed zerofill},
+  },
+}
+% Page frame for each standalone figure: width about 15-16 cm, small white margin.
+% Do NOT put a title or figure number inside the image; captions live in the report.

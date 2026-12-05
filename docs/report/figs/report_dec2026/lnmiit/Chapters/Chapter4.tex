@@ -1,0 +1,327 @@
+\section{Experimental Setup}
+
+All runs were done on the institute's DGX node with V100 32 GB GPUs, inside Docker. The U-Net experiments use PyTorch with the segmentation\_\allowbreak{}models\_\allowbreak{}pytorch library. CrossEarth needs a different software stack (mmsegmentation 1.x, PyTorch 2.0.1), so it has its own environment. Each experiment has a folder in the repository with a write-up, and the scores quoted here are stored as JSON files under diagnostics/\allowbreak{}hand\_\allowbreak{}labels.
+
+\section{The Source Model on Jaipur}
+
+We first measured how the AIRS-trained model behaves on Jaipur before changing anything. On 640 random crops it marked 5.69\% of pixels as roof at its usual threshold. Rasterising the Open Buildings polygons gave a building share of 28.19\%, so the model finds roughly a fifth of what is there. Against hand labels its IoU is 0.155, with precision 0.78 and recall 0.16. What it predicts is mostly right. It simply misses most roofs.
+
+Two more measurements explain why. The median building covers 913 pixels in Jaipur and 21,084 pixels in AIRS. And 78.0\% of Jaipur buildings touch a neighbour, with 19.6\% touching three or more. A network that learnt large, separate roofs has little to hold on to in a scene of small roofs joined wall to wall.
+
+\section{Adaptation Methods that Did Not Work}
+
+Table 4.1 and Figure~\ref{fig:fig_adaptation_ob} give the first round of adaptation methods. At that point we had no hand labels, so these are scored against Open Buildings on 1,701 crops from three held-out tiles.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\centering\arraybackslash}p{5.8cm}@{}}
+\toprule
+\textbf{Method} & \textbf{IoU at 0.5 (vs Open Buildings)} \\
+\midrule
+AIRS model, no adaptation & 0.1419 \\
+AIRS model with TTA & 0.1331 \\
+Histogram matching & 0.0258 \\
+FDA [12] & 0.0891 \\
+AdaBN [11] & 0.2523 \\
+Fine-tuning on Open Buildings labels & 0.6476 \\
+\bottomrule
+\end{tabularx}
+\caption[Adaptation methods scored against Open Buildings footprints.]{Adaptation methods scored against Open Buildings footprints (1,701 crops, three held-out tiles).}
+\label{tab:4.1}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{Figures/fig_adaptation_ob.pdf}{\fitfigure[0.82]{Figures/fig_adaptation_ob.pdf}}{\missingfigure{fig\_\allowbreak{}adaptation\_\allowbreak{}ob}}
+\caption{Adaptation methods scored against Open Buildings footprints (1,701 crops, three held-out tiles).}
+\label{fig:fig_adaptation_ob}
+\end{figure}
+
+The two image-translation methods made the model worse than leaving it alone. AdaBN helped a little. Only training on Open Buildings labels moved the score by a large amount, and that row is not a fair comparison because the model is scored against the kind of label it was trained on.
+
+We then spent October on label-free self-training from the AIRS model: a mean-teacher setup [14] with and without AdaBN, different pseudo-label thresholds, class mixing and a logit-adjusted loss, nine arms in all, followed by our implementation of DUDA [16] with a MiT-B5 teacher. The DUDA run, and the self-training arms it was set up to match, used only 125 labelled AIRS crops as source data. When the hand labels arrived these were scored on them (Table 4.2, Figure~\ref{fig:fig_hand_iou_models}). Eight of the nine arms scored between 0.04 and 0.13 on the earlier test set. The best arm reached 0.328 and DUDA 0.278. The typical failure was a collapse: the source model predicts few roofs, a high confidence threshold then keeps almost no positive pseudo-labels, and the next round predicts even fewer.
+
+The same thing happened on the solar side. A panel model trained on BDAPPV Google images fell from 0.8723 IoU on Google to 0.5611 on IGN images. Self-training with CBST-style ratio thresholds [13] took it down further to 0.3752, because matching the expected class ratio forced a threshold of 0.0004. A plain fixed threshold gave 0.6165. These target scores are each at the best scoring threshold for that run, and the September runs used the earlier training set without panel-free images (Section 3.7). Ratio-based thresholds assume the model's scores are meaningful across the domain gap, and here they were not.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1\hsize\linewidth=\hsize\raggedright\arraybackslash}Xcccc@{}}
+\toprule
+\textbf{Model} & \textbf{Hand IoU} & \textbf{Precision} & \textbf{Recall} & \textbf{Area ratio} \\
+\midrule
+AIRS model, no Jaipur data & 0.155 & 0.78 & 0.16 & 0.21 \\
+Label-free self-training, eight weaker arms & 0.04 to 0.13 &  &  &  \\
+DUDA, our run & 0.278 & 0.71 & 0.31 & 0.44 \\
+Label-free self-training, best arm & 0.328 & 0.76 & 0.37 & 0.48 \\
+Open Buildings footprints themselves & 0.514 & 0.76 & 0.62 & 0.82 \\
+U-Net (ResNet-34) trained on Open Buildings & 0.643 & 0.76 & 0.81 & 1.07 \\
+\bottomrule
+\end{tabularx}
+\caption[Models scored against hand-drawn roofs, fixed threshold 0.5.]{Models scored against hand-drawn roofs with a fixed threshold of 0.5 over all 166 crops. The eight weaker self-training arms were only scored on the earlier 136-crop set. These rows do not use the calibration split and are not directly comparable with Tables 4.3 to 4.5.}
+\label{tab:4.2}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{Figures/fig_hand_iou_models.pdf}{\fitfigure[0.82]{Figures/fig_hand_iou_models.pdf}}{\missingfigure{fig\_\allowbreak{}hand\_\allowbreak{}iou\_\allowbreak{}models}}
+\caption{Models scored against hand-drawn roofs at a fixed threshold of 0.5.}
+\label{fig:fig_hand_iou_models}
+\end{figure}
+
+\section{Weak Supervision with Open Buildings}
+
+Training on Open Buildings was our working solution for most of the semester and it is the strongest baseline, so we describe it briefly. The footprints themselves score 0.514 against hand labels. A ResNet-34 U-Net trained on them scores 0.643 at a fixed threshold of 0.5, which means the network learns the roof it sees in the image and does not copy the label's errors.
+
+Comparing footprints with hand labels showed that the footprints sit about 7 pixels north and 3 pixels east of the visible roofs, because the imagery is not taken from directly overhead. Moving all labels by that amount before training raised the IoU at a fixed threshold of 0.5 from 0.643 to 0.689. With the threshold chosen on the calibration half, the shifted model scores 0.704 on the test half, and 0.714 with TTA. Three seeds gave 0.689, 0.685 and 0.683 at the fixed threshold.
+
+This route works for Jaipur but has two weaknesses as a general method. It needs a footprint product for the city, and the offset that gave the improvement was measured on hand labels. It also showed us why proxy scores are dangerous: the shifted model's agreement with Open Buildings fell from 0.649 to 0.603 while its accuracy on real roofs rose.
+
+\section{Teacher Results}
+
+CrossEarth was run on the hand-labelled crops with no training of any kind. Table 4.3 gives the results for the A2S checkpoint, with and without test-time augmentation.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\centering\arraybackslash}p{1.7cm}>{\centering\arraybackslash}p{1.2cm}>{\centering\arraybackslash}p{3.5cm}>{\centering\arraybackslash}p{1.5cm}@{}}
+\toprule
+\textbf{Teacher checkpoint} & \textbf{Threshold} & \textbf{Calib IoU} & \textbf{Test IoU (95\% CI)} & \textbf{Test area ratio} \\
+\midrule
+WHU-Building-A2S & 0.35 & 0.641 & 0.655 (0.622 to 0.684) & 1.07 \\
+WHU-Building-A2S with TTA & 0.50 & 0.696 & 0.689 (0.661 to 0.715) & 0.96 \\
+\bottomrule
+\end{tabularx}
+\caption[Zero-shot results of the CrossEarth teacher.]{Zero-shot results of the CrossEarth teacher (WHU-Building-A2S weights) on the 166 hand-labelled crops. No Jaipur image or label was used for training.}
+\label{tab:4.3}
+\end{table}
+
+Without seeing a single Jaipur image, the teacher scores 0.689 with TTA. That is about twice the best of our nine self-training arms and well above the Open Buildings footprints. This one result changed our view of the problem. The adaptation methods had not failed because they were badly tuned. The most likely reason is that the source model, with little labelled source data behind the self-training runs, was too weak for any of them to recover from. We chose the A2S checkpoint with TTA as the teacher. On the earlier 152-crop set it scored above the second released checkpoint, WHU-Building-S2A (0.677 against 0.664 with TTA), and its area ratio was closer to 1.
+
+\section{Student Results}
+
+The student was trained three times with different seeds on the same teacher maps. Table 4.4 gives the results on the test half.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.85\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.95\hsize\linewidth=\hsize\centering\arraybackslash}X>{\hsize=1.0\hsize\linewidth=\hsize\centering\arraybackslash}X>{\hsize=1.1\hsize\linewidth=\hsize\centering\arraybackslash}X>{\hsize=1.1\hsize\linewidth=\hsize\centering\arraybackslash}X@{}}
+\toprule
+\textbf{Seed} & \textbf{Test IoU, single pass} & \textbf{Test IoU, with TTA} & \textbf{Threshold (with TTA)} & \textbf{Area ratio (with TTA)} \\
+\midrule
+0 & 0.7079 & 0.7138 & 0.55 & 1.03 \\
+1 & 0.7102 & 0.7038 & 0.60 & 0.98 \\
+2 & 0.7013 & 0.7064 & 0.60 & 0.99 \\
+\textbf{Mean $\pm$ sd} & \textbf{0.706 $\pm$ 0.005} & \textbf{0.708 $\pm$ 0.005} &  &  \\
+\bottomrule
+\end{tabularx}
+\caption[Student results over three seeds.]{Student results over three seeds on the 81 test crops. Threshold chosen on the calibration half, last-epoch checkpoint.}
+\label{tab:4.4}
+\end{table}
+
+The student reaches 0.708 $\pm$ 0.005 with TTA and 0.706 $\pm$ 0.005 in a single pass. On the earlier 152-crop set, the test IoU of seed 0 after each of the six epochs was 0.678, 0.697, 0.703, 0.691, 0.696 and 0.702 (Figure~\ref{fig:fig_epochs}), so most of the learning happens in the first two epochs and the rest moves by about 0.01 from epoch to epoch. On the same set the calibration IoU is stable at about 0.67 for every seed.
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{Figures/fig_epochs.pdf}{\fitfigure[0.82]{Figures/fig_epochs.pdf}}{\missingfigure{fig\_\allowbreak{}epochs}}
+\caption{Student test IoU after each training epoch, seed 0, on the earlier 152-crop set, with the 95\% bootstrap interval.}
+\label{fig:fig_epochs}
+\end{figure}
+
+Table 4.5 and Figure~\ref{fig:fig_teacher_student} place this result next to the other routes.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.9\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\centering\arraybackslash}p{2.6cm}@{}}
+\toprule
+\textbf{Method} & \textbf{Jaipur labels used for training} & \textbf{Test IoU} \\
+\midrule
+Open Buildings footprints as the prediction & n/a & 0.514 \\
+CrossEarth teacher, single pass & None & 0.655 \\
+CrossEarth teacher with TTA & None & 0.689 \\
+U-Net trained on shifted Open Buildings, with TTA & Footprints, offset from hand labels & 0.714 \\
+\textbf{Student, single pass (3 seeds)} & \textbf{None} & \textbf{0.706 $\pm$ 0.005} \\
+\textbf{Student with TTA (3 seeds)} & \textbf{None} & \textbf{0.708 $\pm$ 0.005} \\
+\bottomrule
+\end{tabularx}
+\caption[Teacher and student compared with the other routes.]{Teacher and student compared with the other routes on the 81 test crops, threshold from the calibration half. The Open Buildings row has no threshold and is computed over all 166 crops.}
+\label{tab:4.5}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{Figures/fig_teacher_student.pdf}{\fitfigure[0.82]{Figures/fig_teacher_student.pdf}}{\missingfigure{fig\_\allowbreak{}teacher\_\allowbreak{}student}}
+\caption{Teacher and student compared with the other routes on the 81 test crops.}
+\label{fig:fig_teacher_student}
+\end{figure}
+
+Three observations follow from these tables.
+
+\begin{enumerate}
+
+\item The student is better than its own teacher. Its mean of 0.708 is about 0.02 above the teacher's 0.689, around four standard deviations of the seed-to-seed noise. This counts seed noise only: 0.708 lies inside the teacher's 95\% interval of 0.661 to 0.715. Even without TTA the student (0.706) beats the teacher with TTA. This agrees with the finding of Kaiser et al. [10] that a network trained on noisy labels smooths the noise out.
+
+\item The student comes within 0.01 of the Open Buildings route (0.708 against 0.714 with TTA, and 0.706 against 0.704 in a single pass), a difference inside the noise of the test set. It gets there without footprints or the hand-measured offset, so it does not depend on a footprint product being available for the city.
+
+\item The student is far cheaper to run. A single pass of a ResNet-34 U-Net does better than eight passes of a DINOv2-L model, and the area ratio of 0.98 to 1.03 means it predicts close to the right amount of roof.
+
+\end{enumerate}
+
+Figure~\ref{fig:fig_qualitative} shows the student's output on four test crops. From the AIRS model's 0.155, the improvement is about 4.6 times. The best supervised results on Inria are near 0.83, so the student is at roughly 85\% of that level with no training labels from the target city, although the datasets differ and the comparison only indicates scale.
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{Figures/fig_qualitative.pdf}{\fitfigure[0.63]{Figures/fig_qualitative.pdf}}{\missingfigure{fig\_\allowbreak{}qualitative}}
+\caption{Qualitative results on four hand-labelled Jaipur crops: image, hand label and student prediction.}
+\label{fig:fig_qualitative}
+\end{figure}
+
+\section{Variations on the Student}
+
+We tried several changes to see whether the student could be pushed further. Table 4.6 lists them.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\centering\arraybackslash}p{1.4cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.6cm}@{}}
+\toprule
+\textbf{Variation} & \textbf{Seeds} & \textbf{Single pass} & \textbf{With TTA} \\
+\midrule
+A2S teacher, 6 epochs (proposed) & 0, 1, 2 & 0.696 $\pm$ 0.005 & 0.706 $\pm$ 0.005 \\
+A2S teacher, 15 epochs & 0 & 0.708 & 0.711 \\
+Mean of A2S and S2A teachers, 6 epochs & 0 & 0.690 & 0.698 \\
+Mean of A2S and S2A teachers, 15 epochs & 0, 1 & 0.700, 0.694 & 0.704, 0.703 \\
+Self-training CrossEarth's adapters and head on hard pseudo-labels & one run & 0.711 & 0.717 \\
+\bottomrule
+\end{tabularx}
+\caption[Variations on the student.]{Variations on the student (test IoU on the earlier 152-crop set, 76 test crops). Apart from the first row, each is a single run or a pair of runs.}
+\label{tab:4.6}
+\end{table}
+
+Training for 15 epochs gave 0.711, within noise of the 6-epoch result. Averaging the two teachers produced a better teacher (0.701 on the hand crops against 0.677), but the students trained on it were no better. The student appears to level off around 0.70 to 0.71 whichever teacher it learns from.
+
+We also sharpened the teacher's maps with SAM [22], prompting it with boxes around the teacher's own detections. All twelve settings we tried were worse than the plain averaged teacher on both halves (test IoU 0.599 to 0.687 against 0.701), so no student was trained from them.
+
+The last row is a different route in which CrossEarth itself is self-trained: its adapters and head are fine-tuned on hard pseudo-labels for 6,000 iterations, which took about 65 minutes on one V100. It gave 0.717 with TTA on the earlier set and 0.726 (95\% CI 0.699 to 0.750) on the 166-crop set, the highest numbers we obtained. It is one run, its lead of about 0.018 over the student on the 166-crop set is inside the confidence interval of about $\pm$0.025, and the model is much heavier at inference. We therefore keep the ResNet-34 student as the proposed model: it has been repeated over three seeds and it is the one that can be run over a whole city at reasonable cost.
+
+\section{Where the Remaining Error Is}
+
+To understand what separates 0.71 from the supervised range, we broke down the wrong pixels on the test half of the earlier 152-crop set (Table 4.7, Figure~\ref{fig:fig_error_edges}). This analysis was done on the Open Buildings model with TTA, which scored 0.706 there, the same as the student. We have not yet repeated it on the student, so it should be read as indicative.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1\hsize\linewidth=\hsize\raggedright\arraybackslash}Xc@{}}
+\toprule
+\textbf{Measure} & \textbf{Value} \\
+\midrule
+IoU & 0.706 \\
+IoU ignoring a 1 px band around each hand-drawn edge & 0.736 \\
+IoU ignoring a 2 px band & 0.759 \\
+IoU ignoring a 3 px band (about 80 cm) & 0.776 \\
+Wrong pixels inside buildings that were missed entirely & 4\% \\
+Wrong pixels inside buildings that were invented & 3\% \\
+Wrong pixels on edges and partly covered roofs & 93\% \\
+\bottomrule
+\end{tabularx}
+\caption[Error breakdown on the test half.]{Error breakdown on the test half for a model at 0.706 IoU.}
+\label{tab:4.7}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{Figures/fig_error_edges.pdf}{\fitfigure[0.82]{Figures/fig_error_edges.pdf}}{\missingfigure{fig\_\allowbreak{}error\_\allowbreak{}edges}}
+\caption{Where the remaining error lies: IoU with a band around hand-drawn edges ignored, and the split of wrong pixels. Measured on the U-Net trained on Open Buildings labels (with TTA, IoU 0.706) on the test half of the earlier 152-crop set, not on the student.}
+\label{fig:fig_error_edges}
+\end{figure}
+
+Only 7\% of the wrong pixels belong to buildings that were missed or invented. The rest lie on the boundaries of roofs the model did find. At 26.6 cm/px a median roof is roughly 30 pixels across, so a one-pixel disagreement along its outline already costs a noticeable share of its area. Part of this is disagreement between annotators and not model error: the ratio of hand-drawn area to footprint area was 1.02 for one of us and between 1.24 and 1.37 for the other two.
+
+Two further checks point the same way. Fine-tuning on the 76 calibration crops gave $-$0.021 in one fold and +0.026 in the other, so there was no reliable gain. Averaging several models added nothing beyond TTA, because the models make the same mistakes. Both results suggest that the limit is set by label and image quality at the roof edge and not by model capacity.
+
+\section{Existing Rooftop Solar}
+
+The retrained panel model reached a validation IoU of 0.823 on a validation set that includes negative images. On the 152 Jaipur crops at 2.6$\times$ upsampling it marks 0.84\% of roof area as panel, with 5\% of the marked area off-roof, and makes a detection in 54 crops. The old checkpoints marked 3 to 8\% with 31 to 54\% off-roof, in 135 to 151 crops (Figure~\ref{fig:fig_solar}). Looking through the top detections, they are real arrays on institutional buildings, sheds and commercial roofs.
+
+Over the whole study area, intersecting the panel masks with the student's roof map gives 0.467 km\textsuperscript{2} of panels on roofs, about 93 MWp at 20\% efficiency, or roughly 145 GWh per year. At 3.4$\times$ upsampling the figure is 0.293 km\textsuperscript{2}, or about 59 MWp. The three student seeds agree to within 0.3\%. Some arrays are only partly covered and a few are missed, so we treat 59 to 93 MWp as a lower bound. There are no Jaipur panel labels, so this number has been checked by eye and for false positives but has no accuracy score.
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{Figures/fig_solar.pdf}{\fitfigure[0.82]{Figures/fig_solar.pdf}}{\missingfigure{fig\_\allowbreak{}solar}}
+\caption{Solar panel model: transfer across image providers, and false detections on Jaipur before and after adding negative images. In panel (a) each run is scored at its own best threshold (0.5, 0.5, 0.8 and 0.1). There are no Jaipur panel labels, so there is no Jaipur panel accuracy score.}
+\label{fig:fig_solar}
+\end{figure}
+
+\section{Energy Estimate for Jaipur}
+
+The student was run with 8-way TTA over all 9,072 crops, once for each of the three seeds. The raw predicted roof area is 51.0, 48.5 and 49.1 km\textsuperscript{2}, with a mean of 49.5 km\textsuperscript{2} over the 168 km\textsuperscript{2} processed. Against hand labels the student over-predicts area by a factor of 1.09 to 1.14 on the calibration half and is within 3\% of the true area on the test half (0.98 to 1.03). Dividing each seed's area by its own ratio gives a corrected roof area between 44.6 and 49.6 km\textsuperscript{2}, and the two ends of that range carry through to the figures below. The seed with the smallest raw area also has the smallest ratio, so after correction the three seeds differ by under 1\%.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1\hsize\linewidth=\hsize\centering\arraybackslash}X>{\hsize=1\hsize\linewidth=\hsize\centering\arraybackslash}X>{\hsize=1\hsize\linewidth=\hsize\centering\arraybackslash}X@{}}
+\toprule
+\textbf{Usable roof share ($k_{\mathrm{usable}}$)} & \textbf{Capacity (GWp)} & \textbf{Energy (TWh per year)} \\
+\midrule
+0.33 & 1.38 to 1.54 & 2.14 to 2.39 \\
+0.50 & 2.14 to 2.39 & 3.32 to 3.69 \\
+0.60 & 2.59 to 2.88 & 4.01 to 4.46 \\
+\bottomrule
+\end{tabularx}
+\caption[Rooftop solar potential of the study area for different usable roof shares.]{Rooftop solar potential of the study area for different usable roof shares (10 m\textsuperscript{2} of roof per kWp, PVOUT = 1,630 kWh/kWp per year, derate 0.95, existing panels subtracted, mean of three student seeds). Each range runs from the calibration-half to the test-half area correction.}
+\label{tab:4.8}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{Figures/fig_energy.pdf}{\fitfigure[0.82]{Figures/fig_energy.pdf}}{\missingfigure{fig\_\allowbreak{}energy}}
+\caption{Rooftop solar potential of the study area for different usable roof shares.}
+\label{fig:fig_energy}
+\end{figure}
+
+At a usable share of 0.30, the value used for Bhopal [30], the potential is 1.25 to 1.39 GWp and 1.93 to 2.16 TWh per year. If each kWp needs 12 m\textsuperscript{2} of roof instead of 10, the 0.50 row falls to 1.77 to 1.97 GWp and 2.74 to 3.05 TWh per year. Adding back the existing panels, the gross figure for the central case of $k_{\mathrm{usable}}$ = 0.50 is 2.24 to 2.48 GWp and 3.46 to 3.84 TWh per year, of which existing solar is about 4\%.
+
+The spread across the rows of Table 4.8 (Figure~\ref{fig:fig_energy}) is much larger than the spread within a row. In the error budget we drew up for the first end-to-end estimate in September, the usable roof share accounted for 68\% of the variance, PVOUT for 14\%, module efficiency for 11\% and segmentation for 2\%, giving a total of $\pm$15.2\% (Figure~\ref{fig:fig_error_budget}). That budget was drawn up before the change to 10 m\textsuperscript{2} per kWp, and it measured segmentation error only as seed noise against footprints. The hand labels have since shown that the two halves of our test set disagree on area bias by about 10\%, so the segmentation term was understated. Even so, the usable share remains the largest unknown. We could not measure it: marking water tanks, stair heads and parapets reliably at 26.6 cm/px was not possible. The values in the table, together with the 0.30 case below, run from the figure used for Bhopal [30] to our earlier assumption of 0.60.
+
+\IfFileExists{Figures/fig_error_budget.pdf}{%
+\begin{figure}[htbp]
+\centering
+\IfFileExists{Figures/fig_error_budget.pdf}{\fitfigure[0.82]{Figures/fig_error_budget.pdf}}{\missingfigure{fig\_\allowbreak{}error\_\allowbreak{}budget}}
+\caption{Share of variance in the September error budget of the first end-to-end energy estimate. This budget was drawn up before the change to 10 square metres of roof per kWp. Other terms are the rooftop derate and a correction for eroded training labels.}
+\label{fig:fig_error_budget}
+\end{figure}%
+}{}
+
+These are estimates of technical potential. They say how much could be generated if the usable part of every roof carried panels. They do not forecast how much will be installed.
+
+\section{Limitations}
+
+\begin{enumerate}
+
+\item One city and one test set. All results are for Jaipur, and the evaluation crops were drawn by three annotators with no overlap between them, so annotator agreement is unknown. Scores also differ by annotator, which suggests that labelling style accounts for part of the remaining error.
+
+\item The threshold uses hand labels. No Jaipur label is used for training, but the decision threshold is chosen on 85 hand-labelled crops. A new city would need a small calibration set or would have to accept a default threshold.
+
+\item The teacher's source is labelled. CrossEarth's building weights were trained on labelled WHU data, so the method is free of labels in the target city, not free of labels altogether.
+
+\item The student was trained on unlabelled images of the city it is tested on. The hand-labelled crops of the first labelling round were excluded by name, but 35 crops labelled later were not, and neighbouring windows may overlap the excluded ones. On the 136 evaluation crops that come from the first round, the student scores 0.721 to 0.726 with TTA, so this overlap does not appear to inflate the results.
+
+\item The usable roof share in the energy figure is assumed.
+
+\item Imagery licence. The Jaipur tiles appear to come from a commercial map provider whose terms restrict use for machine learning. This is unresolved, so the results are internal measurements and the test set cannot be released yet.
+
+\end{enumerate}
+
+\section{Summary of Results}
+
+The AIRS rooftop model scores 0.155 IoU on hand-drawn Jaipur roofs. Nine self-training variants and DUDA starting from that model stay at or below 0.328. The CrossEarth foundation model scores 0.689 with no adaptation. A ResNet-34 U-Net trained on its soft outputs for 8,920 unlabelled crops reaches 0.708 $\pm$ 0.005 over three seeds. This is within noise of a model trained on shifted Open Buildings footprints and about 0.19 above the footprints themselves. In the footprint-trained model, which scores about the same, about 93\% of the wrong pixels lie on roof edges and partly covered roofs. At a usable roof share of 0.50 the study area has a technical rooftop potential of 2.14 to 2.39 GWp, or 3.32 to 3.69 TWh per year, and at least 59 to 93 MWp is already installed.

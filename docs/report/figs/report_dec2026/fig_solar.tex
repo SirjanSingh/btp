@@ -1,0 +1,84 @@
+\documentclass[border=4pt]{standalone}
+\input{btpstyle}
+% btpstyle's "major grid style={grid,...}" is read as the pgfplots key grid (both directions, dark lines);
+% restate it with the colour only. Each axis switches on just the grid it needs.
+\pgfplotsset{btp/.append style={grid=none, major grid style={draw=grid, line width=0.4pt}}}
+% (a) Panel-model IoU, report Section 4.3 (last paragraph):
+%     0.8723 BDAPPV Google (source); 0.5611 IGN, no adaptation;
+%     0.3752 self-training with CBST-style ratio thresholds; 0.6165 with a plain fixed threshold.
+% (b) 152 Jaipur crops, input upsampled 2.6x, report Sections 3.7 and 4.9:
+%     old checkpoints: 3 to 8 % of roof area marked, 31 to 54 % of marked area off-roof,
+%     detection in 135 to 151 crops; retrained model: 0.84 %, 5 %, 54 crops.
+% There is no Jaipur panel accuracy score (no Jaipur panel labels); say so in the caption.
+\begin{document}
+\begin{tikzpicture}
+% ---------------- (a) ----------------
+\begin{axis}[btp, name=a, scale only axis, width=9.1cm, height=3.7cm,
+  axis y line*=left, xmin=0, xmax=1, ymin=0.45, ymax=4.55, y dir=reverse,
+  xtick={0,0.2,0.4,0.6,0.8,1.0}, xmajorgrids,
+  xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=1, /pgf/number format/fixed zerofill},
+  ytick={1,2,3,4},
+  yticklabels={{BDAPPV Google (source)},{IGN, no adaptation},{IGN, self-training, ratio threshold (CBST-style)},{IGN, self-training, fixed threshold}},
+  y tick style={draw=none},
+  yticklabel style={font=\footnotesize},
+  xlabel={Panel IoU},
+  clip=false]
+  \draw[fill=ink!70, draw=ink, line width=0.4pt] (axis cs:0,0.68) rectangle (axis cs:0.8723,1.32);
+  \draw[fill=base, draw=ink, line width=0.4pt] (axis cs:0,1.68) rectangle (axis cs:0.5611,2.32);
+  \draw[fill=white, draw=ink, line width=0.4pt] (axis cs:0,2.68) rectangle (axis cs:0.3752,3.32);
+  \draw[pattern=north east lines, pattern color=ink!75, draw=none] (axis cs:0,2.68) rectangle (axis cs:0.3752,3.32);
+  \draw[fill=base!45, draw=ink, line width=0.4pt] (axis cs:0,3.68) rectangle (axis cs:0.6165,4.32);
+  \foreach \y/\v in {1/0.8723,2/0.5611,3/0.3752,4/0.6165}{
+    \edef\temp{\noexpand\node[anchor=west, font=\noexpand\footnotesize, inner sep=1.5pt, xshift=2pt, fill=white] at (axis cs:\v,\y) {\v};}
+    \temp}
+\end{axis}
+% left edge of the whole picture, used to place the panel letters and the (b) row
+\coordinate (L) at (current bounding box.west);
+\coordinate (R) at (a.east);
+\node[font=\small, anchor=north west] at (L |- a.north) {(a)};
+% ---------------- (b) three small multiples, each with its own single axis ----------------
+\pgfplotsset{small multiple/.style={btp, scale only axis, width=3.25cm, height=3.9cm,
+  xmin=0.45, xmax=2.55, ymajorgrids, xtick={1,2},
+  xticklabels={{Old\\checkpoints},{Retrained\\model}},
+  xticklabel style={font=\footnotesize, align=center},
+  x tick style={draw=none},
+  ylabel style={font=\footnotesize, align=center},
+  yticklabel style={font=\footnotesize},
+  clip=false}}
+% #1 = low, #2 = high of the old range
+\newcommand{\oldrange}[2]{%
+  \draw[fill=base!40, draw=none] (axis cs:0.68,#1) rectangle (axis cs:1.32,#2);
+  \draw[pattern=north east lines, pattern color=ink!65, draw=ink, line width=0.4pt] (axis cs:0.68,#1) rectangle (axis cs:1.32,#2);
+  \draw[ink, line width=1.2pt] (axis cs:0.62,#1) -- (axis cs:1.38,#1);
+  \draw[ink, line width=1.2pt] (axis cs:0.62,#2) -- (axis cs:1.38,#2);}
+\newcommand{\newbar}[1]{%
+  \draw[fill=ours, draw=ink, line width=0.4pt] (axis cs:1.68,0) rectangle (axis cs:2.32,#1);}
+\newcommand{\val}[3]{\node[anchor=south, font=\footnotesize, inner sep=2.5pt] at (axis cs:#1,#2) {#3};}
+
+\begin{axis}[small multiple, name=b1, at={($(a.south west)+(-4.9cm,-2.0cm)$)}, anchor=north west,
+  ymin=0, ymax=10, ytick={0,2,4,6,8,10},
+  ylabel={Roof area marked\\as panel (\%)}]
+  \oldrange{3}{8}
+  \newbar{0.84}
+  \val{1}{8}{3 to 8\%}
+  \val{2}{0.84}{0.84\%}
+\end{axis}
+\begin{axis}[small multiple, name=b2, at={($(b1.north east)+(1.75cm,0)$)}, anchor=north west,
+  ymin=0, ymax=65, ytick={0,20,40,60},
+  ylabel={Marked area that\\is off-roof (\%)}]
+  \oldrange{31}{54}
+  \newbar{5}
+  \val{1}{54}{31 to 54\%}
+  \val{2}{5}{5\%}
+\end{axis}
+\begin{axis}[small multiple, name=b3, at={($(b2.north east)+(1.85cm,0)$)}, anchor=north west,
+  ymin=0, ymax=180, ytick={0,50,100,150},
+  ylabel={Crops with a\\detection (of 152)}]
+  \oldrange{135}{151}
+  \newbar{54}
+  \val{1}{151}{135 to 151}
+  \val{2}{54}{54}
+\end{axis}
+\node[font=\small, anchor=north west] at (L |- b1.north) [yshift=6mm] {(b)};
+\end{tikzpicture}
+\end{document}

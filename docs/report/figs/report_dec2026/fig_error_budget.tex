@@ -1,0 +1,39 @@
+\documentclass[border=4pt]{standalone}
+\input{btpstyle}
+% btpstyle's "major grid style={grid,...}" is read as the pgfplots key grid (both directions, dark lines);
+% restate it with the colour only. Each axis switches on just the grid it needs.
+\pgfplotsset{btp/.append style={grid=none, major grid style={draw=grid, line width=0.4pt}}}
+% September error budget of the first end-to-end estimate (4.59 GWp, k_usable 0.60),
+% cited in report Section 4.10.
+% Report numbers: usable roof share 68 %, PVOUT 14 %, module efficiency 11 %,
+%   segmentation 2 %, total +/-15.2 %.
+% All four confirmed in experiments/2026-09-11-d16-capacity/README.md
+%   (68.0, 14.2, 10.9, 2.0 %) and diagnostics/d16_capacity.json (68.1, 14.2, 10.9, 2.0 %).
+% Remaining two terms, not quoted in the report, from diagnostics/d16_capacity.json:
+%   rooftop derate 4.3 % ; erosion un-do 0.4 % (the d16 README table prints 0.6 %,
+%   but the JSON's rel. sd of 1.0 % gives 0.44 %).
+% diagnostics/d14_energy_budget.json is an older budget and is NOT used.
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[btp, scale only axis, width=10.4cm, height=4.6cm,
+  axis y line*=left, xmin=0, xmax=80, ymin=0.45, ymax=5.55, y dir=reverse,
+  xtick={0,10,20,30,40,50,60,70,80}, xmajorgrids,
+  ytick={1,...,5},
+  yticklabels={{Usable roof share, $k_{\mathrm{usable}}$},{PVOUT},{Module efficiency},{Segmentation (roof area)},{Other terms}},
+  y tick style={draw=none},
+  yticklabel style={font=\small},
+  xlabel={Share of variance (\%)},
+  clip=false]
+  \draw[fill=ink!70, draw=ink, line width=0.4pt] (axis cs:0,0.68) rectangle (axis cs:68,1.32);
+  \foreach \y/\v in {2/14,3/11,4/2,5/4.7}{
+    \edef\temp{\noexpand\draw[fill=base!70, draw=ink, line width=0.4pt]
+      (axis cs:0,\y-0.32) rectangle (axis cs:\v,\y+0.32);}
+    \temp}
+  \foreach \y/\v in {1/68,2/14,3/11,4/2,5/4.7}{
+    \edef\temp{\noexpand\node[anchor=west, font=\noexpand\footnotesize, inner sep=1.5pt, xshift=2pt, fill=white] at (axis cs:\v,\y) {\v\noexpand\%};}
+    \temp}
+  \node[font=\small, anchor=south east, draw=ink, line width=0.4pt, fill=white, inner sep=5pt, align=center]
+    at (axis cs:78,5.25) {Total uncertainty\\$\pm$15.2\% (1 s.d.)};
+\end{axis}
+\end{tikzpicture}
+\end{document}

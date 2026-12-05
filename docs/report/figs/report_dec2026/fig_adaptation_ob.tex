@@ -1,0 +1,47 @@
+\documentclass[border=4pt]{standalone}
+\input{btpstyle}
+\begin{document}
+\begin{tikzpicture}
+% All six IoU values: report Table 4.1 (IoU at 0.5 against Open Buildings footprints,
+% 1,701 crops, three held-out tiles). Cross-checked: diagnostics/method_comparison.json.
+% "Not a fair comparison" note: report section 4.3, paragraph below Table 4.1.
+\begin{axis}[
+  btp,
+  scale only axis, width=9.6cm, height=6.4cm,
+  xbar, bar width=13pt,
+  xmin=0, xmax=0.80,
+  ymin=0.4, ymax=6.6, y dir=reverse,
+  ytick={1,...,6},
+  yticklabels={
+    {AIRS model, no adaptation},
+    {AIRS model with TTA},
+    {Histogram matching},
+    {FDA},
+    {AdaBN},
+    {Fine-tuning on Open Buildings labels},
+  },
+  y tick style={draw=none},
+  xtick={0,0.1,...,0.81},
+  xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=1, /pgf/number format/fixed zerofill},
+  xmajorgrids, ymajorgrids=false,
+  major grid style={draw=grid, line width=0.4pt},
+  xlabel={IoU against Open Buildings footprints (not hand-drawn roofs), threshold 0.5\\[1pt]
+          1,701 crops from three held-out tiles},
+  xlabel style={align=center},
+  nodes near coords,
+  every node near coord/.append style={/pgf/number format/precision=4, anchor=west,
+    fill=white, inner sep=1.5pt, xshift=2pt},
+]
+% label-free rows
+\addplot[draw=ink, line width=0.3pt, fill=base, bar shift=0pt]
+  coordinates {(0.1419,1) (0.1331,2) (0.0258,3) (0.0891,4) (0.2523,5)};
+% row trained on Open Buildings and scored against Open Buildings: hatched
+\addplot[draw=ink, line width=0.6pt, fill=weak!45, bar shift=0pt,
+  postaction={pattern={Lines[angle=45, distance=4pt, line width=0.7pt]}, pattern color=ink!75}]
+  coordinates {(0.6476,6)};
+\node[anchor=south east, align=right, font=\footnotesize, text=ink, inner sep=3pt, fill=white]
+  (note) at (axis cs:0.80,5.45)
+  {Hatched: not a fair comparison.\\Trained on the same kind of\\label it is scored against.};
+\end{axis}
+\end{tikzpicture}
+\end{document}
