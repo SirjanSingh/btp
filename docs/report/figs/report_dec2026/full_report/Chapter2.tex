@@ -1,0 +1,90 @@
+\section{Introduction}
+
+This chapter covers the work that shaped our choices this semester. Last semester's review concentrated on segmentation architectures. This time most of the reading was about transferring a model to a place with no labels, so that takes up more of the chapter.
+
+\section{Datasets}
+
+\textbf{AIRS} [3] has about 1,000 orthoimages of Christchurch, New Zealand at 7.5 cm/px with refined roof polygons. It was the training set for our first-semester rooftop model, and that checkpoint is the starting point of the student network in this report.
+
+\textbf{WHU Building} [7] contains an aerial subset over Christchurch and a satellite subset from several cities. It matters to us because the CrossEarth weights we use were trained on it, in the aerial-to-satellite (A2S) and satellite-to-aerial (S2A) settings.
+
+\textbf{Inria Aerial Image Labeling} [8] covers US and Austrian cities at 0.3 m/px and was built to test generalisation to unseen cities. Its resolution is close to ours, so we use its best supervised scores (about 0.83 IoU) as the reference for what clean labels can achieve.
+
+\textbf{BDAPPV} [4] has about 28,000 aerial images from Google and IGN in France, with panel masks for 13,303 of the Google images. The images without a mask turned out to be important (Section 3.7).
+
+\textbf{Open Buildings} [9] is Google's continental-scale footprint dataset, itself the output of a detection model. Each polygon carries a confidence value. It is not hand-labelled ground truth, and we found no published accuracy figure for it in an Indian city.
+
+\section{Segmentation Architectures}
+
+U-Net [1] remains our base architecture: an encoder and decoder joined by skip connections, with an ImageNet-pretrained ResNet-34 [2] as the encoder. SegFormer [23] replaces the convolutional encoder with a hierarchical transformer. We tried its MiT-B2 and MiT-B5 encoders inside the U-Net during the semester. On hand labels they did not beat ResNet-34, so the smaller network stayed.
+
+Mask2Former [20] predicts a set of masks with a transformer decoder and is the segmentation head used by CrossEarth. DINOv2 [18] is a self-supervised vision transformer whose features transfer well without fine-tuning, and it is the backbone of our teacher.
+
+\section{Unsupervised Domain Adaptation}
+
+The simplest adaptation methods change statistics and leave the weights alone. AdaBN [11] recomputes batch-norm statistics on target images. FDA [12] swaps the low-frequency part of the Fourier spectrum between source and target images so that source images take on the target's colour and contrast.
+
+Self-training methods have the model label the target data and then train on those labels. CBST [13] picks the pseudo-label threshold for each class so that a fixed share of pixels is selected. The mean teacher [14] keeps an averaged copy of the weights to produce steadier pseudo-labels. DAFormer [15] combined self-training with a transformer encoder and showed that the architecture matters for adaptation. DUDA [16] distils a large adapted teacher into a light student, which is close in spirit to what we finally did.
+
+Nearly all of these were tuned on driving datasets, where the source and target have similar pixel sizes and class proportions. In our case the roof share changes from 7.7\% to 28.2\% and the buildings shrink 23 times in pixel area. A threshold rule that assumes similar proportions can go badly wrong under those conditions, and it did in our runs.
+
+\section{Weak Labels from Building Footprints}
+
+Kaiser et al. [10] showed that segmentation networks can be trained on map data in place of hand labels and still learn useful boundaries, because the network averages over label noise. Sirko et al. [9] describe the training of the Open Buildings detector, including soft-label self-training and a boundary-weighted loss. Two 2026 papers deal with footprints that are shifted relative to the image: OMAF [32] corrects an offset per building, and Align and Segment [33] moves each label patch onto the model's own prediction during training. We tested simpler versions of both ideas on Jaipur.
+
+\section{Foundation Models for Remote Sensing}
+
+The Segment Anything Model [22] produces masks from point or box prompts. It needs something to prompt it, so we used it only to refine existing labels. Reins [19] showed that a frozen foundation backbone with a small set of trainable adapter tokens generalises across domains better than full fine-tuning. CrossEarth [21] applies this recipe to remote sensing: a frozen DINOv2-L backbone, Reins adapters and a Mask2Former head, trained for cross-domain generalisation and released with weights for several benchmarks, including two for WHU Building. It is designed to be used on a new region with no adaptation. Knowledge distillation [17], where a small network is trained on the soft outputs of a larger one, is the link between such a model and something we can afford to run on a whole city.
+
+\section{Rooftop Solar Potential Studies}
+
+DeepSolar [5] mapped installations across the United States and Mayer et al. [26] repeated the exercise for Germany. Kasmi et al. [25] later studied why rooftop PV models lose accuracy when the image provider changes, using the Google and IGN halves of BDAPPV. We reproduced that drop in our own runs.
+
+For India the literature is thin. Singla and Kalase [28] estimate potential for Indian cities with 50 cm imagery and a digital surface model, which we do not have. Rangdal et al. [29] segment rooftops in rural India with supervised labels. For the share of roof area that can hold panels, a study of Bhopal [30] uses 0.30 of total roof area. We did not find a public hand-labelled roof benchmark for an Indian city.
+
+For solar yield we use the Global Solar Atlas [31], which reports long-term PVOUT (kWh per installed kWp per year) with system losses already included.
+
+\section{Comparative Summary}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=0.9\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.95\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.95\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.1\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Reference} & \textbf{Approach} & \textbf{Data} & \textbf{Reported result} & \textbf{Limitation for our case} \\
+\midrule
+Chen et al. [3] & PSPNet, supervised & AIRS & IoU 0.899 & Needs labels from the test city \\
+\addlinespace[3pt]
+Inria benchmark [8] & Supervised, best published & US and Austrian cities, 0.3 m & IoU about 0.83 & Needs thousands of clean labels \\
+\addlinespace[3pt]
+Kasmi et al. [4] & U-Net, DeepLab, SegFormer & BDAPPV & IoU 0.80 to 0.86 & French imagery, drops across providers \\
+\addlinespace[3pt]
+Sirko et al. [9] & Detector trained at continental scale & Open Buildings & Footprint polygons & Footprints, not roofs; 0.50 IoU on our hand labels \\
+\addlinespace[3pt]
+Kang et al. [16] & DUDA, teacher to light student & Street scenes & State of the art on driving benchmarks & 0.278 on Jaipur in our run from AIRS \\
+\addlinespace[3pt]
+Gong et al. [21] & CrossEarth, frozen DINOv2 with adapters & WHU Building and others & Domain generalisation & Heavy at inference \\
+\addlinespace[3pt]
+Ours & CrossEarth teacher, ResNet-34 student & Jaipur, 26.6 cm & IoU 0.708 $\pm$ 0.005 on hand labels & Single city, one annotation pass \\
+\bottomrule
+\end{tabularx}
+\caption[Comparative summary of related systems.]{Comparative summary of related systems. Results on different datasets are not directly comparable and are listed only for scale.}
+\label{tab:2.1}
+\end{table}
+
+\section{What We Took from the Literature}
+
+Four points from this reading went into the design in Chapter 3.
+
+\begin{enumerate}
+
+\item Adaptation methods tuned on driving data cannot be trusted when class proportions and object sizes change this much. Every threshold has to be checked against data.
+
+\item Networks trained on noisy labels can end up better than the labels [10]. This is what makes training a student on a teacher's output worthwhile.
+
+\item A strong, general source model is worth more than a clever adaptation rule applied to a weak one [19, 21].
+
+\item Scores against a proxy label can rank models in the wrong order, so the test set has to be hand-drawn.
+
+\end{enumerate}
