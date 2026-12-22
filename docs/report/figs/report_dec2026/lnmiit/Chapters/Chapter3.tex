@@ -15,7 +15,7 @@ No hand label and no Open Buildings footprint is used to train either network. H
 
 \subsection{Jaipur Imagery}
 
-The target imagery is a set of 16 GeoTIFF tiles covering about 175 km\textsuperscript{2} of Jaipur. The files are stored in Web Mercator, so the pixel size in the file has to be multiplied by the cosine of the latitude to get the size on the ground. After this correction the resolution is 26.6 cm/px. The tiles were cut into 9,072 crops of 512 $\times$ 512 pixels, which together cover 168 km\textsuperscript{2}.
+The target imagery is a set of 16 GeoTIFF tiles covering about 175 km\textsuperscript{2} of Jaipur. The imagery is Google Satellite imagery at zoom level 19, downloaded with SAS.Planet in April 2026, then mosaicked and exported as GeoTIFF in QGIS. The files are stored in Web Mercator, so the pixel size in the file has to be multiplied by the cosine of the latitude to get the size on the ground. After this correction the resolution is 26.6 cm/px. The tiles were cut into 9,072 crops of 512 $\times$ 512 pixels, which together cover 168 km\textsuperscript{2}.
 
 \subsection{Hand-Labelled Test Set}
 
