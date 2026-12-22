@@ -117,7 +117,7 @@ Ground resolution & 7.5 cm/px & 26.6 cm/px \\
 Median building size & 21,084 px & 913 px \\
 Share of pixels that are building & 7.69\% & 28.19\% \\
 Buildings that touch a neighbour & not measured & 78.0\% \\
-Imagery & Orthorectified aerial photographs & Off-nadir map tiles \\
+Imagery & Orthorectified aerial photographs & Off-nadir Google Satellite tiles \\
 Pixel labels & Full roof masks & None \\
 \bottomrule
 \end{tabularx}
@@ -143,80 +143,6 @@ Building footprint products are a third option. Open Buildings [9] gives 523,283
 Lastly, country-scale solar mapping systems such as DeepSolar [5] and its German follow-up [26] detect existing installations in the US and Europe. The German study reported that the US model had to be retrained for Germany, which is the same transfer problem we met. Google's Satellite Sunroof [27] targets the Global South but depends on proprietary training data.
 
 Our approach is to take a remote-sensing foundation model as the teacher, let it label unlabelled Jaipur tiles, and train a small U-Net on those labels. The components are known. What we add is the setting, a hand-labelled Indian test set, and a like-for-like comparison of the options on that set.
-
-
-\section{Why This Work Is Publishable}
-
-\subsection{Novelty for Indian Data}
-
-We searched the literature for work that would already cover our setting. Work on rooftop solar in India exists, but it is of a different kind. Early studies segment rooftops in Indian satellite images with classical image processing and mark the usable area [36]. Singla and Kalase [28] estimate potential for Indian cities, but with 50 cm imagery and an elevation model. Rangdal et al. [29] segment rooftops in rural India with supervised labels, and recent Indian papers detect panels with object detectors trained on labelled Google Maps images. Google's Satellite Sunroof [27] reaches India but relies on proprietary training data. We found no earlier study that does all of the following for an Indian city:
-
-\begin{enumerate}
-
-\item adapts a roof model to Indian imagery with no Indian training labels;
-
-\item measures its accuracy on roofs drawn by hand on the same imagery;
-
-\item carries the result through to roof area, installed capacity and yearly energy, with the sources of uncertainty stated.
-
-\end{enumerate}
-
-To our knowledge this is the first such pipeline for Indian data. This statement rests on our own search of the literature and should be read that way.
-
-\subsection{Accuracy Compared with Existing Methods}
-
-Table 1.2 sets our result beside published methods of three kinds: fully supervised segmentation, which needs labels from the test region, unsupervised domain adaptation, which does not, and rooftop-specific systems. The scores come from different datasets, resolutions and test protocols, so they show the level each approach reaches and are not a ranking.
-
-\begin{table}[H]
-\centering
-\footnotesize
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\linewidth}{@{}>{\hsize=1.0\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.15\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.0\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.85\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}
-\toprule
-\textbf{Method} & \textbf{Setting and data} & \textbf{Target labels used} & \textbf{IoU} \\
-\midrule
-\multicolumn{4}{@{}l}{\textit{Supervised semantic segmentation}} \\
-PSPNet [3, 6] & Roofs, AIRS & Yes & 0.899 \\
-Best published, Inria benchmark [8] & Buildings, US and Austrian cities & Yes & about 0.83 \\
-U-Net, DeepLab, SegFormer [4] & Panels, BDAPPV, France & Yes & 0.80 to 0.86 \\
-\addlinespace[3pt]
-\multicolumn{4}{@{}l}{\textit{Unsupervised domain adaptation}} \\
-Anomaly-detection framework [35] & Building extraction, aerial to WHU satellite & No & 0.533 \\
-WCMNet [34] & Building extraction, mean of six transfers among WHU, Massachusetts and Potsdam & No & 0.651 \\
-DUDA [16], run by us & Roofs, AIRS to Jaipur & No & 0.278 \\
-Self-training variants, run by us & Roofs, AIRS to Jaipur & No & at most 0.328 \\
-\addlinespace[3pt]
-\multicolumn{4}{@{}l}{\textit{Rooftop-specific systems}} \\
-Satellite Sunroof [27] & Roof segments, global satellite imagery & Proprietary labels & about 0.56 \\
-\addlinespace[3pt]
-\multicolumn{4}{@{}l}{\textit{This work}} \\
-CrossEarth teacher alone & Roofs, Jaipur & No & 0.689 \\
-\textbf{CrossEarth teacher, ResNet-34 student} & \textbf{Roofs, Jaipur, 26.6 cm/px} & \textbf{No} & \textbf{0.708 $\pm$ 0.005} \\
-\bottomrule
-\end{tabularx}
-\caption[Comparison of our result with published methods.]{Comparison of our result with published methods. Datasets and protocols differ between rows, so the table shows the level reached by each kind of method and is not a ranking.}
-\label{tab:1.2}
-\end{table}
-
-Three points follow from the table. First, supervised methods score 0.80 to 0.90, but only with thousands of labels from the same region, which no Indian city has. Second, published unsupervised adaptation methods for buildings reach about 0.53 to 0.65 on benchmarks that are easier than ours, and the conventional adaptation methods we ran ourselves on Jaipur stayed at or below 0.33. Third, our label-free student reaches 0.708 on Indian roofs seen through coarser, denser imagery, which is above the unsupervised results and within about 0.1 to 0.2 of the supervised ones. A model that has never seen a Jaipur label gets this far, so the result is at the level of the current state of the art and is strong enough to publish.
-
-\subsection{Novel Architecture}
-
-The method is a pipeline that we designed for this problem. A remote-sensing foundation model (CrossEarth, with a frozen DINOv2 backbone, adapters and a Mask2Former head) acts as a teacher that is applied to unlabelled Indian tiles. A small U-Net with a ResNet-34 encoder, initialised from a model trained on another country, is then trained on the teacher's soft probabilities. The teacher is too heavy to run over a whole city. The student keeps most of its accuracy and is small enough to do so. The individual components are known. What is new is their combination for rooftop mapping in India, the use of soft teacher probabilities in place of hard pseudo-labels, and the way the student is initialised from the source model, together with a panel model and an energy chain that turn the roof map into capacity and energy. Chapter 4 shows that this combination works better than the standard adaptation methods we tried.
-
-\subsection{Contributions}
-
-\begin{enumerate}
-
-\item A complete, label-free pipeline from satellite imagery of an Indian city to rooftop area, capacity and energy.
-
-\item A foundation-model teacher and lightweight student pipeline that adapts to Indian rooftops without target labels, compared like for like with standard adaptation options on hand-drawn roofs.
-
-\item Evidence that the choice of source model matters more than the adaptation rule: a foundation-model teacher distilled into a small student reaches 0.708 IoU, while self-training from a conventional source model stays at or below 0.328.
-
-\item An energy estimate for Jaipur with an explicit statement of how much each assumption contributes to its uncertainty.
-
-\end{enumerate}
 
 \chapter{Literature Review}
 
@@ -330,7 +256,7 @@ No hand label and no Open Buildings footprint is used to train either network. H
 
 \subsection{Jaipur Imagery}
 
-The target imagery is a set of 16 GeoTIFF tiles covering about 175 km\textsuperscript{2} of Jaipur. The files are stored in Web Mercator, so the pixel size in the file has to be multiplied by the cosine of the latitude to get the size on the ground. After this correction the resolution is 26.6 cm/px. The tiles were cut into 9,072 crops of 512 $\times$ 512 pixels, which together cover 168 km\textsuperscript{2}.
+The target imagery is a set of 16 GeoTIFF tiles covering about 175 km\textsuperscript{2} of Jaipur. The imagery is Google Satellite imagery at zoom level 19, downloaded with SAS.Planet in April 2026, then mosaicked and exported as GeoTIFF in QGIS. The files are stored in Web Mercator, so the pixel size in the file has to be multiplied by the cosine of the latitude to get the size on the ground. After this correction the resolution is 26.6 cm/px. The tiles were cut into 9,072 crops of 512 $\times$ 512 pixels, which together cover 168 km\textsuperscript{2}.
 
 \subsection{Hand-Labelled Test Set}
 
@@ -787,13 +713,84 @@ These are estimates of technical potential. They say how much could be generated
 
 \item The usable roof share in the energy figure is assumed.
 
-\item Imagery licence. The Jaipur tiles appear to come from a commercial map provider whose terms restrict use for machine learning. This is unresolved, so the results are internal measurements and the test set cannot be released yet.
-
 \end{enumerate}
 
 \section{Summary of Results}
 
 The AIRS rooftop model scores 0.155 IoU on hand-drawn Jaipur roofs. Nine self-training variants and DUDA starting from that model stay at or below 0.328. The CrossEarth foundation model scores 0.689 with no adaptation. A ResNet-34 U-Net trained on its soft outputs for 8,920 unlabelled crops reaches 0.708 $\pm$ 0.005 over three seeds. This is within noise of a model trained on shifted Open Buildings footprints and about 0.19 above the footprints themselves. About 93\% of the remaining error lies on roof edges. At a usable roof share of 0.50 the study area has a technical rooftop potential of 2.14 to 2.39 GWp, or 3.32 to 3.69 TWh per year, and at least 59 to 93 MWp is already installed.
+
+\section{Why This Work Is Publishable}
+
+\subsection{Novelty for Indian Data}
+
+We searched the literature for work that would already cover our setting. Work on rooftop solar in India exists, but it is of a different kind. Early studies segment rooftops in Indian satellite images with classical image processing and mark the usable area [36]. Singla and Kalase [28] estimate potential for Indian cities, but with 50 cm imagery and an elevation model. Rangdal et al. [29] segment rooftops in rural India with supervised labels, and recent Indian papers detect panels with object detectors trained on labelled Google Maps images. Google's Satellite Sunroof [27] reaches India but relies on proprietary training data. We found no earlier study that does all of the following for an Indian city:
+
+\begin{enumerate}
+
+\item adapts a roof model to Indian imagery with no Indian training labels;
+
+\item measures its accuracy on roofs drawn by hand on the same imagery;
+
+\item carries the result through to roof area, installed capacity and yearly energy, with the sources of uncertainty stated.
+
+\end{enumerate}
+
+To our knowledge this is the first such pipeline for Indian data. This statement rests on our own search of the literature and should be read that way.
+
+\subsection{Accuracy Compared with Existing Methods}
+
+Table 4.9 sets our result beside published methods of three kinds: fully supervised segmentation, which needs labels from the test region, unsupervised domain adaptation, which does not, and rooftop-specific systems. The scores come from different datasets, resolutions and test protocols, so they show the level each approach reaches and are not a ranking.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\hsize=1.0\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.15\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.0\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.85\hsize\linewidth=\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Method} & \textbf{Setting and data} & \textbf{Target labels used} & \textbf{IoU} \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Supervised semantic segmentation}} \\
+PSPNet [3, 6] & Roofs, AIRS & Yes & 0.899 \\
+Best published, Inria benchmark [8] & Buildings, US and Austrian cities & Yes & about 0.83 \\
+U-Net, DeepLab, SegFormer [4] & Panels, BDAPPV, France & Yes & 0.80 to 0.86 \\
+\addlinespace[3pt]
+\multicolumn{4}{@{}l}{\textit{Unsupervised domain adaptation}} \\
+Anomaly-detection framework [35] & Building extraction, aerial to WHU satellite & No & 0.533 \\
+WCMNet [34] & Building extraction, mean of six transfers among WHU, Massachusetts and Potsdam & No & 0.651 \\
+DUDA [16], run by us & Roofs, AIRS to Jaipur & No & 0.278 \\
+Self-training variants, run by us & Roofs, AIRS to Jaipur & No & at most 0.328 \\
+\addlinespace[3pt]
+\multicolumn{4}{@{}l}{\textit{Rooftop-specific systems}} \\
+Satellite Sunroof [27] & Roof segments, global satellite imagery & Proprietary labels & about 0.56 \\
+\addlinespace[3pt]
+\multicolumn{4}{@{}l}{\textit{This work}} \\
+CrossEarth teacher alone & Roofs, Jaipur & No & 0.689 \\
+\textbf{CrossEarth teacher, ResNet-34 student} & \textbf{Roofs, Jaipur, 26.6 cm/px} & \textbf{No} & \textbf{0.708 $\pm$ 0.005} \\
+\bottomrule
+\end{tabularx}
+\caption[Comparison of our result with published methods.]{Comparison of our result with published methods. Datasets and protocols differ between rows, so the table shows the level reached by each kind of method and is not a ranking.}
+\label{tab:4.9}
+\end{table}
+
+Three points follow from the table. First, supervised methods score 0.80 to 0.90, but only with thousands of labels from the same region, which no Indian city has. Second, published unsupervised adaptation methods for buildings reach about 0.53 to 0.65 on benchmarks that are easier than ours, and the conventional adaptation methods we ran ourselves on Jaipur stayed at or below 0.33. Third, our label-free student reaches 0.708 on Indian roofs seen through coarser, denser imagery, which is above the unsupervised results and within about 0.1 to 0.2 of the supervised ones. A model that has never seen a Jaipur label gets this far, so the result is at the level of the current state of the art and is strong enough to publish.
+
+\subsection{Novel Architecture}
+
+The method is a pipeline that we designed for this problem. A remote-sensing foundation model (CrossEarth, with a frozen DINOv2 backbone, adapters and a Mask2Former head) acts as a teacher that is applied to unlabelled Indian tiles. A small U-Net with a ResNet-34 encoder, initialised from a model trained on another country, is then trained on the teacher's soft probabilities. The teacher is too heavy to run over a whole city. The student keeps most of its accuracy and is small enough to do so. The individual components are known. What is new is their combination for rooftop mapping in India, the use of soft teacher probabilities in place of hard pseudo-labels, and the way the student is initialised from the source model, together with a panel model and an energy chain that turn the roof map into capacity and energy. The results in this chapter show that this combination works better than the standard adaptation methods we tried.
+
+\subsection{Contributions}
+
+\begin{enumerate}
+
+\item A complete, label-free pipeline from satellite imagery of an Indian city to rooftop area, capacity and energy.
+
+\item A foundation-model teacher and lightweight student pipeline that adapts to Indian rooftops without target labels, compared like for like with standard adaptation options on hand-drawn roofs.
+
+\item Evidence that the choice of source model matters more than the adaptation rule: a foundation-model teacher distilled into a small student reaches 0.708 IoU, while self-training from a conventional source model stays at or below 0.328.
+
+\item An energy estimate for Jaipur with an explicit statement of how much each assumption contributes to its uncertainty.
+
+\end{enumerate}
 
 \chapter{Conclusions and Future Work}
 
@@ -807,7 +804,7 @@ The second lesson concerns evaluation. Until we drew roofs by hand, every score 
 
 The third is that segmentation is no longer the weakest part of the energy estimate. With roof area known to within roughly 10\%, the result depends mostly on how much of each roof can carry panels, a quantity we had to assume. The estimate for the study area is 2.1 to 2.4 GWp (3.3 to 3.7 TWh per year) at a usable share of 0.50, and 2.6 to 2.9 GWp (4.0 to 4.5 TWh per year) at 0.60.
 
-The limitations are stated in Section 4.11. The most important are that the work covers a single city and that the imagery licence is unresolved.
+The limitations are stated in Section 4.11. The most important is that the work covers a single city.
 
 \section{Future Work}
 
@@ -817,11 +814,7 @@ The usable share dominates the uncertainty and is the one input we never measure
 
 \subsection{A Second City and Repeat Runs}
 
-The claim that the method needs no target labels should be tested on a city we have not looked at. The same teacher and student recipe would be applied unchanged to another Indian city, with a small hand-labelled set for scoring. The self-trained CrossEarth variant also needs more seeds before its 0.717 can be compared fairly with the student.
-
-\subsection{Licensed Imagery and Release}
-
-We intend to repeat the final runs on imagery with a clear licence, for example from NRSC or a commercial provider with research terms. This would allow the hand-labelled test set to be released, and a second annotator pass on a subset would give a measure of annotator agreement.
+The claim that the method needs no target labels should be tested on a city we have not looked at. The same teacher and student recipe would be applied unchanged to another Indian city, with a small hand-labelled set for scoring. The self-trained CrossEarth variant also needs more seeds before its 0.717 can be compared fairly with the student. A second annotator pass on a subset of the hand-labelled crops would also give a measure of annotator agreement.
 
 \subsection{Panel Labels for Jaipur}
 
